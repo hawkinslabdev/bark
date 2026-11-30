@@ -60,7 +60,7 @@
   "translationStaleLink": "Compare with the original",
   "translationMachine": "This page was translated by a machine, so some sentences may read badly. Corrections are welcome.",
   "versionSwitcher": "Switch version",
-  "versionOutdated": "This is an older version of the docs.",
+  "versionNotice": "This is a different version of the docs.",
   "versionLatestLink": "View the latest",
   "helpSearch": "Search for articles…",
   "helpTopics": "Browse by topic",

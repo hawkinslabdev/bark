@@ -8,6 +8,8 @@ namespace Bark.Services.Rendering;
 
 public sealed class Localization
 {
+    private const string LegacyVersionNoticeKey = "versionOutdated";
+
     private static readonly JsonSerializerOptions LocaleJsonOptions = new()
     {
         ReadCommentHandling = JsonCommentHandling.Skip,
@@ -77,7 +79,7 @@ public sealed class Localization
         ["translationStaleLink"] = "Compare with the original",
         ["translationMachine"] = "This page was translated by a machine, so some sentences may read badly. Corrections are welcome.",
         ["versionSwitcher"] = "Switch version",
-        ["versionOutdated"] = "This is an older version of the docs.",
+        ["versionNotice"] = "This is a different version of the docs.",
         ["versionLatestLink"] = "View the latest",
         ["helpSearch"] = "Search for articles…",
         ["helpTopics"] = "Browse by topic",
@@ -251,7 +253,7 @@ public sealed class Localization
     public string TranslationStaleLink => this["translationStaleLink"];
     public string TranslationMachine => this["translationMachine"];
     public string VersionSwitcher => this["versionSwitcher"];
-    public string VersionOutdated => this["versionOutdated"];
+    public string VersionNotice => this["versionNotice"];
     public string VersionLatestLink => this["versionLatestLink"];
     public string HelpSearch => this["helpSearch"];
     public string HelpTopics => this["helpTopics"];
@@ -286,10 +288,18 @@ public sealed class Localization
             return new Localization(Defaults, code);
 
         var map = new Dictionary<string, string>(Defaults, StringComparer.Ordinal);
+        if (raw.TryGetValue(LegacyVersionNoticeKey, out var legacyNotice)
+            && legacyNotice.ValueKind is JsonValueKind.String
+            && legacyNotice.GetString() is { Length: > 0 } legacyText)
+            map["versionNotice"] = legacyText;
+
         var labels = new Dictionary<string, string>(StringComparer.Ordinal);
         var deadKeys = new List<string>();
         foreach (var (key, element) in raw)
         {
+            if (key == LegacyVersionNoticeKey)
+                continue;
+
             if (key == LabelSection)
             {
                 if (element.ValueKind is JsonValueKind.Object)

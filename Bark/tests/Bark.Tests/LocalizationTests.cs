@@ -50,6 +50,17 @@ public sealed class LocalizationTests : IDisposable
     }
 
     [Fact]
+    public async Task VersionNoticeWinsOverTheLegacyKey()
+    {
+        WriteConfig("""{ "locale": "nl" }""");
+        WriteLocale("nl", """{ "versionNotice": "Andere versie", "versionOutdated": "Oudere versie" }""");
+
+        await _service.StartAsync(CancellationToken.None);
+
+        Assert.Equal("Andere versie", _service.Locales.Root.VersionNotice);
+    }
+
+    [Fact]
     public async Task KeysTheLocaleOmits_KeepTheirEnglishText()
     {
         WriteConfig("""{ "locale": "nl" }""");

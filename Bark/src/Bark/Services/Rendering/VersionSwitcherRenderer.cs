@@ -73,7 +73,7 @@ public static class VersionSwitcherRenderer
 
         var at = PositionOf(config, versions, currentCode, currentPath, basePath);
         return at.Current > 0
-            ? TranslationNoticeRenderer.Build("translation-notice version-notice", localization.VersionOutdated, localization.VersionLatestLink, HrefOf(config, versions, at, 0, basePath, exists))
+            ? TranslationNoticeRenderer.Build("translation-notice version-notice", localization.VersionNotice, localization.VersionLatestLink, HrefOf(config, versions, at, 0, basePath, exists))
             : string.Empty;
     }
 
@@ -104,7 +104,7 @@ public static class VersionSwitcherRenderer
 
     public static string Notice(IReadOnlyList<TopNavItem>? versions, int current, string basePath, Localization localization) =>
         versions is { Count: > 1 } && current > 0
-            ? TranslationNoticeRenderer.Build("translation-notice version-notice", localization.VersionOutdated, localization.VersionLatestLink, Href(versions, current, basePath, versions[0].Link))
+            ? TranslationNoticeRenderer.Build("translation-notice version-notice", localization.VersionNotice, localization.VersionLatestLink, Href(versions, current, basePath, versions[0].Link))
             : string.Empty;
 
     /// <summary>On the latest deploy, maps "/{latest text}/rest" to "/rest" so version-pinned links work before the version moves.</summary>
