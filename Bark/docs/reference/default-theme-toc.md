@@ -33,7 +33,7 @@ There is no site-wide setting.
 | 769px to 1279px | "On this page" `<details>` disclosure above the content; works without JavaScript |
 | 768px and narrower | Not rendered |
 
-A toggle button beside the sticky column hides and restores the outline; the content column widens while it is hidden. The button exposes `aria-expanded` and `aria-controls`, and its label comes from the `tocCollapse` and `tocExpand` locale strings. The hidden state sets the `hidden` attribute on the outline, removing it from the tab order and accessibility tree. The state persists in `localStorage` under `bark-toc-collapsed`.
+A toggle button beside the sticky column hides and restores the outline; the content column widens while it is hidden. The button exposes `aria-expanded` and `aria-controls`, and its label comes from the `tocCollapse` and `tocExpand` locale strings. The hidden state sets the `hidden` attribute on the outline, removing it from the tab order and accessibility tree. Bark saves this preference per origin and base path.
 
 
 ## Home pages

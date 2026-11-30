@@ -19,8 +19,8 @@ public static class PromoBarHtmlRenderer
 
         // Inline check runs before the bar paints; dismissed users get no flash, no-JS users still see the bar
         var checkScript =
-            $"<script{nonceAttr}>(function(){{try{{if(localStorage.getItem('bark-promo-dismissed')==='{promoId}')" +
-            "document.documentElement.classList.add('promo-dismissed');}catch(e){}})();</script>";
+            $"<script{nonceAttr}>if(window.barkState?.read('promo-dismissed')==='{promoId}')" +
+            "document.documentElement.classList.add('promo-dismissed');</script>";
 
         return checkScript +
             $"<div class=\"promo-bar\" id=\"promo-bar\" data-promo-id=\"{promoId}\" role=\"region\" aria-label=\"{LayoutProvider.HtmlEncode(l.PromoAria)}\">" +

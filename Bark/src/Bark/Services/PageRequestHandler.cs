@@ -145,10 +145,14 @@ public sealed class PageRequestHandler
 
         if (page == null)
         {
-            var notFoundCss = ThemeProvider.BuildThemeCss(_themeOptions) + ThemeProvider.BuildCustomCssLink(_themeOptions, _settings.ThemeDir, basePath);
+            var notFoundNonce = Convert.ToBase64String(RandomNumberGenerator.GetBytes(16));
+            var notFoundCss = ThemeProvider.BuildThemeCss(_themeOptions, notFoundNonce) + ThemeProvider.BuildCustomCssLink(_themeOptions, _settings.ThemeDir, basePath);
+            context.Response.Headers.ContentSecurityPolicy = SecurityHeaders.BuildNonceCsp(
+                _settings.CustomCsp ?? SecurityHeaders.DefaultCsp, notFoundNonce);
             context.Response.StatusCode = 404;
             context.Response.ContentType = "text/html; charset=utf-8";
-            await context.Response.WriteAsync(LayoutProvider.Get404Layout(LayoutProvider.HtmlEncode, basePath, htmlLang, theme, themeMode, l, route.Prefix, notFoundCss));
+            await context.Response.WriteAsync(LayoutProvider.Get404Layout(LayoutProvider.HtmlEncode, basePath, htmlLang, theme,
+                themeMode, l, route.Prefix, notFoundCss, ThemeProvider.UseDarkMode(_themeOptions), notFoundNonce));
             return;
         }
 

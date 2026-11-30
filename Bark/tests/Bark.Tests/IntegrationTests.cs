@@ -87,7 +87,7 @@ public sealed class IntegrationTests : IClassFixture<BarkWebApplicationFactory>
         Assert.Contains("<strong>Big news!</strong>", html);
         Assert.Contains("href=\"/guide/install", html);
         Assert.Contains("data-promo-id=\"", html);
-        Assert.Contains("bark-promo-dismissed", html);
+        Assert.Contains("window.barkState?.read('promo-dismissed')", html);
     }
 
     [Fact]

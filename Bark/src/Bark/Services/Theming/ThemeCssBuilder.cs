@@ -11,7 +11,8 @@ public static class ThemeCssBuilder
         var light = Merge(ThemeDefaults.Light, theme.LightTokens);
         var sb = new StringBuilder();
 
-        sb.Append("        :root {\n            color-scheme: light;\n")
+        sb.Append("        :root {\n            color-scheme: ")
+          .Append(enableDarkMode ? "light dark" : "light").Append(";\n")
           .Append(RenderVars(light))
           .Append("        }\n");
 
@@ -23,7 +24,8 @@ public static class ThemeCssBuilder
         sb.Append("        @media (prefers-color-scheme: dark) {\n")
           .Append("            :root:not([data-theme=\"light\"]) {\n").Append(dark).Append("            }\n")
           .Append("        }\n")
-          .Append("        :root[data-theme=\"dark\"] {\n").Append(dark).Append("        }\n");
+          .Append("        :root[data-theme=\"dark\"] {\n").Append(dark).Append("        }\n")
+          .Append("        :root[data-theme=\"light\"] { color-scheme: light; }\n");
 
         return sb.ToString();
     }

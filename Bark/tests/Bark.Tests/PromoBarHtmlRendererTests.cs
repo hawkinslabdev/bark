@@ -30,7 +30,7 @@ public sealed class PromoBarHtmlRendererTests
         var html = PromoBarHtmlRenderer.BuildPromoBarHtml("<p>x</p>", "x", "my-nonce");
 
         Assert.Contains("<script nonce=\"my-nonce\">", html);
-        Assert.Contains("bark-promo-dismissed", html);
+        Assert.Contains("window.barkState?.read('promo-dismissed')", html);
         Assert.Contains("promo-dismissed", html);
     }
 

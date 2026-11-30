@@ -18,9 +18,9 @@ internal static class AssetEndpoints
     private static async Task GetStylesheet(HttpContext ctx, DocumentationService docs, ThemeOptions themeOptions, PageRequestSettings settings)
     {
         var config = docs.SiteConfig;
-        var (themeName, _) = ThemeSelection.Split(settings.CliTheme ?? themeOptions.Name ?? config?.Theme);
+        var (themeName, themeMode) = ThemeSelection.Split(settings.CliTheme ?? themeOptions.Name ?? config?.Theme);
         var theme = ThemeRegistry.Resolve(themeName);
-        var enableDarkMode = ThemeProvider.UseDarkMode(themeOptions);
+        var enableDarkMode = ThemeProvider.UseDarkMode(themeOptions) || themeMode == ThemeMode.Dark;
         var themeTokenCss = ThemeCssBuilder.BuildTokenCss(theme, enableDarkMode);
 
         var asset = LayoutProvider.GetStylesAsset(themeTokenCss, theme.ComponentCss, settings.BasePath);
@@ -29,15 +29,11 @@ internal static class AssetEndpoints
         await ctx.Response.WriteAsync(asset.Body);
     }
 
-    private static async Task GetScript(HttpContext ctx, DocumentationService docs, ThemeOptions themeOptions, DocsOptions docsOptions, PageRequestSettings settings)
+    private static async Task GetScript(HttpContext ctx, DocumentationService docs, DocsOptions docsOptions, PageRequestSettings settings)
     {
-        var config = docs.SiteConfig;
-        var (themeName, themeMode) = ThemeSelection.Split(settings.CliTheme ?? themeOptions.Name ?? config?.Theme);
-        var enableDarkMode = ThemeProvider.UseDarkMode(themeOptions) && themeMode == ThemeMode.Auto;
-
         var localization = docs.Locales.For(ctx.Request.Query["locale"].ToString());
         var isRootLocale = string.Equals(localization.Code, docs.RootLocale, StringComparison.OrdinalIgnoreCase);
-        var asset = LayoutProvider.GetScriptsAsset(docsOptions.EnableHotReload, enableDarkMode, docs.BuildVersion, settings.BasePath, docsOptions.IsStaticExport, localization, isRootLocale);
+        var asset = LayoutProvider.GetScriptsAsset(docsOptions.EnableHotReload, docs.BuildVersion, settings.BasePath, docsOptions.IsStaticExport, localization, isRootLocale);
         WriteCacheHeaders(ctx);
         ctx.Response.ContentType = "text/javascript; charset=utf-8";
         await ctx.Response.WriteAsync(asset.Body);

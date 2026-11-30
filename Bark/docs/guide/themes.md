@@ -26,7 +26,7 @@ Brand colors and dark-mode settings: [CSS variables](#css-variables).
 
 Default: `default`. Changes apply through hot reload without a restart.
 
-A ` dark` or ` light` suffix pins the color scheme, for example `"theme": "forest dark"`. A pinned scheme removes the theme toggle and ignores the OS preference. Without a suffix, the toggle is shown and the OS preference applies.
+A ` dark` or ` light` suffix pins the color scheme, for example `"theme": "forest dark"`. A pinned scheme removes the theme toggle and ignores the OS preference. Without a suffix, Bark follows the OS by default. The toggle saves an override per origin and base path.
 
 | Name | Look |
 |---|---|

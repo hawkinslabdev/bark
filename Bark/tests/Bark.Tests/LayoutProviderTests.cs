@@ -279,6 +279,27 @@ public sealed class LayoutProviderTests
         Assert.True(html.IndexOf("</style>", StringComparison.Ordinal) < html.IndexOf("/theme/custom.css", StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData(true, "light dark")]
+    [InlineData(false, "light")]
+    public void BrowserState_UsesSameNonceAndMountBeforeStylesOnPagesAnd404s(bool enableDarkMode, string scheme)
+    {
+        const string basePath = "/project";
+        const string nonce = "test-nonce";
+        var page = LayoutProvider.GetLayout("Title", "<p>content</p>", "", null, "", "",
+            basePath: basePath, nonce: nonce, enableDarkMode: enableDarkMode);
+        var notFound = LayoutProvider.Get404Layout(LayoutProvider.HtmlEncode, basePath: basePath,
+            nonce: nonce, enableDarkMode: enableDarkMode);
+
+        var bootstrapTag = $"<script nonce=\"{nonce}\" data-bark-base-path=\"{basePath}\">";
+        Assert.Contains($"<meta name=\"color-scheme\" content=\"{scheme}\">", page);
+        Assert.Contains($"<meta name=\"color-scheme\" content=\"{scheme}\">", notFound);
+        Assert.Contains(bootstrapTag, page);
+        Assert.Contains(bootstrapTag, notFound);
+        Assert.True(page.IndexOf(bootstrapTag, StringComparison.Ordinal) < page.IndexOf("/project/bark.css", StringComparison.Ordinal));
+        Assert.True(notFound.IndexOf(bootstrapTag, StringComparison.Ordinal) < notFound.IndexOf($"<style nonce=\"{nonce}\">", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void Get404Layout_DoesNotContainUserContent()
     {

@@ -59,12 +59,7 @@ public static partial class LayoutProvider
         var l = localization ?? Localization.Default;
         // "dark"/"light" in the theme value pins the scheme; no toggle to show, no client sync to run against it
         var toggleEnabled = enableDarkMode && themeMode == ThemeMode.Auto;
-        var forcedThemeAttr = themeMode switch
-        {
-            ThemeMode.Dark => " data-theme=\"dark\"",
-            ThemeMode.Light => " data-theme=\"light\"",
-            _ => "",
-        };
+        var forcedThemeAttr = GetThemeAttribute(themeMode, enableDarkMode);
         var scrollIndicatorHtml = showScrollIndicator ? @"<div id=""scroll-indicator""></div>" : "";
         var faviconHtml = BuildFaviconLink(favicon, basePath);
         var homeHref = LocaleRouting.Localize(localePrefix, string.Empty) is { Length: > 0 } localeHome
@@ -112,7 +107,7 @@ public static partial class LayoutProvider
             {drawerNavigationHtml}
             {mobileSocialHtml}
         </aside>
-        <script{nonceAttr}>(function(){{var s=document.getElementById('sidebar-left');try{{var v=sessionStorage.getItem('bark-sidebar-scroll');if(v)s.scrollTop=+v;}}catch(e){{}}var a=s.querySelector('.nav-item.active, .sidebar-link.is-active');if(a){{var i=a.getBoundingClientRect(),r=s.getBoundingClientRect();if(i.top<r.top||i.bottom>r.bottom)s.scrollTop+=(i.top-r.top)-(s.clientHeight-i.height)/2;}}}})();</script>";
+        <script{nonceAttr}>(function(){{var s=document.getElementById('sidebar-left');var v=Number(window.barkState?.read('sidebar-scroll'));if(Number.isFinite(v)&&v>0)s.scrollTop=v;var a=s.querySelector('.nav-item.active, .sidebar-link.is-active');if(a){{var i=a.getBoundingClientRect(),r=s.getBoundingClientRect();if(i.top<r.top||i.bottom>r.bottom)s.scrollTop+=(i.top-r.top)-(s.clientHeight-i.height)/2;}}}})();</script>";
         var breadcrumbAndTocHtml = isHomePage ? "" : $@"
             <nav class=""breadcrumb"" aria-label=""{HtmlEncode(l.BreadcrumbAria)}"">
                 {breadcrumbHtml}
@@ -167,17 +162,8 @@ public static partial class LayoutProvider
             : $@"<div class=""page-meta""><div class=""page-meta-left"">{editLinkBlock}</div><div class=""page-meta-right"">{lastUpdatedBlock}</div></div>";
 
         var activeTheme = theme ?? ThemeRegistry.Default;
-        var themeTokenCss = ThemeCssBuilder.BuildTokenCss(activeTheme, enableDarkMode);
-
-        // Pre-<style> so no transition can fire; without a stored theme, data-theme stays unset so CSS follows live OS changes.
-        var themeInitScript = toggleEnabled
-            ? "<script" + nonceAttr + ">(function(){try{var t=localStorage.getItem('bark-theme');if(t==='dark'||t==='light'){var r=document.documentElement;r.setAttribute('data-theme',t);r.style.colorScheme=t;}}catch(e){}})();</script>"
-            : "";
-
-        // Head-inline so the collapsed width applies before first paint; only emitted when the page has a TOC to collapse.
-        var tocInitScript = sidebarRightHtml.Length > 0
-            ? "<script" + nonceAttr + ">try{if(localStorage.getItem('bark-toc-collapsed')==='1')document.documentElement.classList.add('toc-collapsed');}catch(e){}</script>"
-            : "";
+        var themeTokenCss = ThemeCssBuilder.BuildTokenCss(activeTheme, enableDarkMode || themeMode == ThemeMode.Dark);
+        var browserStateHead = GetBrowserStateHead(basePath, nonceAttr, themeMode, enableDarkMode, sidebarRightHtml.Length > 0);
         // Raw diagram source stays hidden until Mermaid marks it processed; without scripting it is the only fallback.
         var mermaidHeadHtml = hasMermaid
             ? $"<script defer src=\"{basePath}/js/mermaid.min.js\"></script><noscript><style>.mermaid:not([data-processed]){{visibility:visible}}</style></noscript>"
@@ -194,14 +180,6 @@ public static partial class LayoutProvider
             </button>"
             : "";
 
-        var colorSchemeMeta = themeMode switch
-        {
-            ThemeMode.Dark => "<meta name=\"color-scheme\" content=\"dark\">",
-            ThemeMode.Light => "<meta name=\"color-scheme\" content=\"light\">",
-            _ when enableDarkMode => "<meta name=\"color-scheme\" content=\"light dark\">",
-            _ => "<meta name=\"color-scheme\" content=\"light\">",
-        };
-
         var canonicalLink = canonicalUrl is { Length: > 0 }
             ? $"<link rel=\"canonical\" href=\"{HtmlEncode(canonicalUrl)}\">"
             : string.Empty;
@@ -211,9 +189,7 @@ public static partial class LayoutProvider
 <html lang=""{HtmlEncode(lang)}"" class=""theme-{HtmlEncode(activeTheme.Name)}""{forcedThemeAttr}>
 <head>
     <meta charset=""UTF-8"">
-    {themeInitScript}
-    {tocInitScript}
-    {colorSchemeMeta}
+    {browserStateHead}
     <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
     <title>{HtmlEncode(title)}</title>
     {descriptionHtml}
@@ -303,12 +279,12 @@ public static partial class LayoutProvider
             {sidebarRightHtml}
         </div>
     </div>
-    {GetScriptsTag(enableLiveReload, toggleEnabled, buildVersion, basePath, staticSearch, l, isRootLocale)}
+    {GetScriptsTag(enableLiveReload, buildVersion, basePath, staticSearch, l, isRootLocale)}
 </body>
 </html>");
     }
 
-    public static string Get404Layout(Func<string?, string> htmlEncode, string basePath = "", string lang = "en", IBarkTheme? theme = null, ThemeMode themeMode = ThemeMode.Auto, Localization? localization = null, string localePrefix = "", string? themeCss = null)
+    public static string Get404Layout(Func<string?, string> htmlEncode, string basePath = "", string lang = "en", IBarkTheme? theme = null, ThemeMode themeMode = ThemeMode.Auto, Localization? localization = null, string localePrefix = "", string? themeCss = null, bool enableDarkMode = true, string? nonce = null)
     {
         var l = localization ?? Localization.Default;
         var homeHref = LocaleRouting.Localize(localePrefix, string.Empty) is { Length: > 0 } localeHome
@@ -318,37 +294,29 @@ public static partial class LayoutProvider
         // Built outside the interpolated block so JS/CSS braces don't need escaping.
         var darkVars = ThemeCssBuilder.BuildMinimalTokenCss(activeTheme);
         var lightVars = ThemeCssBuilder.BuildMinimalLightTokenCss(activeTheme);
-        var forcedThemeAttr = themeMode switch
-        {
-            ThemeMode.Dark => " data-theme=\"dark\"",
-            ThemeMode.Light => " data-theme=\"light\"",
-            _ => "",
-        };
-        // forced mode: no client sync, the SSR data-theme attribute already pins it
-        var themeInit = themeMode == ThemeMode.Auto
-            ? "<script>(function(){" +
-              "function apply(){try{var t=localStorage.getItem('bark-theme');var r=document.documentElement;" +
-              "if(t==='dark'||t==='light'){r.setAttribute('data-theme',t);r.style.colorScheme=t;}" +
-              "else{r.removeAttribute('data-theme');r.style.colorScheme='';}" +
-              "}catch(e){}}" +
-              "apply();" +
-              "window.addEventListener('pageshow',function(e){if(e.persisted)apply();});" +
-              "})()</script>"
+        var forcedThemeAttr = GetThemeAttribute(themeMode, enableDarkMode);
+        var nonceAttr = nonce is { Length: > 0 } ? $" nonce=\"{nonce}\"" : "";
+        var browserStateHead = GetBrowserStateHead(basePath, nonceAttr, themeMode, enableDarkMode);
+        var darkCss = enableDarkMode || themeMode == ThemeMode.Dark
+            ? "@media (prefers-color-scheme: dark) {" +
+              ":root:not([data-theme=\"light\"]) {color-scheme:dark;" + darkVars + "}" +
+              "}" +
+              ":root[data-theme=\"dark\"] {color-scheme:dark;" + darkVars + "}" +
+              ":root[data-theme=\"light\"] {color-scheme:light;}"
             : "";
-        var darkCss = "@media (prefers-color-scheme: dark) {" +
-            ":root:not([data-theme=\"light\"]) {" + darkVars + "}" +
-            "}" +
-            ":root[data-theme=\"dark\"] {" + darkVars + "}";
+        var colorScheme = enableDarkMode ? "light dark" : "light";
         return $@"
 <!DOCTYPE html>
 <html lang=""{htmlEncode(lang)}""{forcedThemeAttr}>
 <head>
     <meta charset=""UTF-8"">
-    {themeInit}
+    {browserStateHead}
     <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
     <title>{htmlEncode(l.NotFoundTitle)}</title>
-    <style>
+    <style{nonceAttr}>
         :root {{
+            color-scheme: {colorScheme};
+            background-color: var(--bg-color);
 {lightVars}            --font-sans: system-ui, -apple-system, BlinkMacSystemFont, ""Segoe UI"", Roboto, sans-serif;
         }}
         {darkCss}

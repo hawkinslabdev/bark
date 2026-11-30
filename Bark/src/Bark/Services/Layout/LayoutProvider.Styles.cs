@@ -22,6 +22,7 @@ public static partial class LayoutProvider
             overflow-x: clip;
         }}
         html {{
+            background-color: var(--bg-color);
             accent-color: var(--accent);
             caret-color: var(--accent);
             -webkit-text-size-adjust: 100%;

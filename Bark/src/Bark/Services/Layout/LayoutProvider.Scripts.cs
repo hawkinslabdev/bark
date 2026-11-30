@@ -6,60 +6,21 @@ public static partial class LayoutProvider
 {
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, GeneratedAsset> _jsAssets = new(StringComparer.OrdinalIgnoreCase);
 
-    private static string GetScriptsTag(bool enableLiveReload, bool enableDarkMode, long buildVersion, string basePath, bool staticSearch, Localization localization, bool isRootLocale)
+    private static string GetScriptsTag(bool enableLiveReload, long buildVersion, string basePath, bool staticSearch, Localization localization, bool isRootLocale)
     {
-        var asset = GetScriptsAsset(enableLiveReload, enableDarkMode, buildVersion, basePath, staticSearch, localization, isRootLocale);
+        var asset = GetScriptsAsset(enableLiveReload, buildVersion, basePath, staticSearch, localization, isRootLocale);
         return $"<script defer src=\"{basePath}/bark.js?v={asset.Version}&amp;locale={Uri.EscapeDataString(localization.Code)}\"></script>";
     }
 
     // BuildVersion restarts per host
-    internal static GeneratedAsset GetScriptsAsset(bool enableLiveReload, bool enableDarkMode, long buildVersion, string basePath, bool staticSearch, Localization localization, bool isRootLocale) =>
-        GetOrBuildAsset(_jsAssets, localization.Code, $"{enableLiveReload} {enableDarkMode} {buildVersion} {basePath} {staticSearch} {localization.Code} {System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(localization)} {isRootLocale}",
-            () => BuildScriptsBody(enableLiveReload, enableDarkMode, buildVersion, basePath, staticSearch, localization, isRootLocale));
+    internal static GeneratedAsset GetScriptsAsset(bool enableLiveReload, long buildVersion, string basePath, bool staticSearch, Localization localization, bool isRootLocale) =>
+        GetOrBuildAsset(_jsAssets, localization.Code, $"{enableLiveReload} {buildVersion} {basePath} {staticSearch} {localization.Code} {System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(localization)} {isRootLocale}",
+            () => BuildScriptsBody(enableLiveReload, buildVersion, basePath, staticSearch, localization, isRootLocale));
 
-    private static string BuildScriptsBody(bool enableLiveReload, bool enableDarkMode, long buildVersion, string basePath, bool staticSearch, Localization localization, bool isRootLocale)
+    private static string BuildScriptsBody(bool enableLiveReload, long buildVersion, string basePath, bool staticSearch, Localization localization, bool isRootLocale)
     {
         var l = localization;
-        // Non-toggle theme swaps (bfcache/other tab/OS flip) hit an already-painted page: suppress transitions or every element cross-fades.
-        var themeSyncScript = enableDarkMode
-            ? @"var themeRoot = document.documentElement;
-        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
-        function syncThemeToggle() {
-            var toggle = document.getElementById('theme-toggle');
-            if (!toggle) return;
-            var current = themeRoot.getAttribute('data-theme');
-            toggle.setAttribute('aria-checked', String(current ? current === 'dark' : prefersDark.matches));
-        }
-        function applyStoredTheme() {
-            var t = null;
-            try { t = localStorage.getItem('bark-theme'); } catch (_) {}
-            themeRoot.classList.add('no-theme-transition');
-            if (t === 'dark' || t === 'light') {
-                themeRoot.setAttribute('data-theme', t);
-                themeRoot.style.colorScheme = t;
-            } else {
-                themeRoot.removeAttribute('data-theme');
-                themeRoot.style.colorScheme = '';
-            }
-            requestAnimationFrame(function() {
-                requestAnimationFrame(function() {
-                    themeRoot.classList.remove('no-theme-transition');
-                });
-            });
-            syncThemeToggle();
-            document.dispatchEvent(new Event('bark-theme-change'));
-        }
-        window.addEventListener('pageshow', function(e) {
-            if (e.persisted) applyStoredTheme();
-        });
-        window.addEventListener('storage', function(e) {
-            if (e.key === 'bark-theme') applyStoredTheme();
-        });
-        prefersDark.addEventListener('change', syncThemeToggle);"
-            : "";
-
         return MinifyJs($@"
-        {themeSyncScript}
         document.addEventListener('DOMContentLoaded', function() {{
             var headings = document.querySelectorAll('.content h1, .content h2, .content h3, .content h4');
             var tocItems = document.querySelectorAll('.toc-item');
@@ -69,7 +30,6 @@ public static partial class LayoutProvider
             var menuToggle = document.getElementById('menu-toggle');
             var sidebarLeft = document.getElementById('sidebar-left');
             var sidebarOverlay = document.getElementById('sidebar-overlay');
-            var themeToggle = document.getElementById('theme-toggle');
             var topbarEl = document.querySelector('.topbar');
             var mainContainerEl = document.querySelector('.main-container');
             var sidebarRightEl = document.getElementById('sidebar-right');
@@ -100,28 +60,6 @@ public static partial class LayoutProvider
                         }})
                         ['catch'](function() {{}});
                 }}, 5000);
-            }}
-
-            if (themeToggle) {{
-                syncThemeToggle();
-
-                themeToggle.addEventListener('click', function() {{
-                    var current = themeRoot.getAttribute('data-theme');
-                    var isDark = current ? current === 'dark' : prefersDark.matches;
-                    var next = isDark ? 'light' : 'dark';
-                    if ((next === 'dark') === prefersDark.matches) {{
-                        themeRoot.removeAttribute('data-theme');
-                        themeRoot.style.colorScheme = '';
-                        try {{ localStorage.removeItem('bark-theme'); }} catch (e) {{}}
-                    }} else {{
-                        themeRoot.setAttribute('data-theme', next);
-                        themeRoot.style.colorScheme = next;
-                        try {{ localStorage.setItem('bark-theme', next); }} catch (e) {{}}
-                    }}
-                    themeToggle.setAttribute('aria-checked', String(next === 'dark'));
-
-                    document.dispatchEvent(new Event('bark-theme-change'));
-                }});
             }}
 
             if (sidebarLeft) {{
@@ -191,7 +129,7 @@ public static partial class LayoutProvider
 
                 // Full page loads reset scrollTop; the inline script after the sidebar restores it and reveals the active item before first paint.
                 window.addEventListener('pagehide', function() {{
-                    try {{ sessionStorage.setItem('bark-sidebar-scroll', String(sidebarLeft.scrollTop)); }} catch (_) {{}}
+                    window.barkState?.write('sidebar-scroll', String(sidebarLeft.scrollTop));
                 }});
 
             }}
@@ -277,7 +215,7 @@ public static partial class LayoutProvider
                 tocCollapseToggle.addEventListener('click', function() {{
                     var collapsed = !document.documentElement.classList.contains('toc-collapsed');
                     applyTocCollapsed(collapsed);
-                    try {{ localStorage.setItem('bark-toc-collapsed', collapsed ? '1' : '0'); }} catch (_) {{}}
+                    window.barkState?.write('toc-collapsed', collapsed ? '1' : '0');
                 }});
             }}
 
@@ -712,7 +650,6 @@ public static partial class LayoutProvider
             var mermaidBlocks = document.querySelectorAll('.mermaid');
             if (mermaidBlocks.length && window.mermaid) {{
                 var rootStyle = getComputedStyle(document.documentElement);
-                var mermaidPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
                 var mermaidRenderCount = 0;
                 var mermaidCanvas = document.createElement('canvas');
                 mermaidCanvas.width = mermaidCanvas.height = 1;
@@ -726,12 +663,11 @@ public static partial class LayoutProvider
                     return 'rgba(' + d[0] + ', ' + d[1] + ', ' + d[2] + ', ' + (d[3] / 255).toFixed(3) + ')';
                 }}
                 function initMermaid() {{
-                    var currentTheme = document.documentElement.getAttribute('data-theme');
                     window.mermaid.initialize({{
                         startOnLoad: false,
                         theme: 'base',
                         themeVariables: {{
-                            darkMode: currentTheme ? currentTheme === 'dark' : mermaidPrefersDark.matches,
+                            darkMode: window.barkState?.isDark() ?? (rootStyle.colorScheme === 'dark'),
                             fontFamily: themeToken('--font-sans'),
                             background: themeColor('--bg-color'),
                             primaryColor: themeColor('--accent-light'),
@@ -782,7 +718,6 @@ public static partial class LayoutProvider
                 initMermaid();
                 window.mermaid.run();
                 document.addEventListener('bark-theme-change', rerenderMermaid);
-                mermaidPrefersDark.addEventListener('change', rerenderMermaid);
             }}
 
             function wireMenu(toggle, menu) {{
@@ -919,7 +854,7 @@ public static partial class LayoutProvider
             var promoClose = document.getElementById('promo-bar-close');
             if (promoBar && promoClose) {{
                 promoClose.addEventListener('click', function() {{
-                    try {{ localStorage.setItem('bark-promo-dismissed', promoBar.getAttribute('data-promo-id') || '1'); }} catch (_) {{}}
+                    window.barkState?.write('promo-dismissed', promoBar.dataset.promoId);
                     var removed = false;
                     var removeBar = function() {{ if (!removed) {{ removed = true; promoBar.remove(); }} }};
                     promoBar.addEventListener('transitionend', function(e) {{
