@@ -137,7 +137,7 @@ Rules:
 
 Locale files apply through hot reload. They are not served over HTTP or listed by the API.
 
-Bundled: `en.json`, `nl.json`. `locale` sets one interface language for the site; per-tree languages are configured under [Translated pages](#translated-pages).
+Bark ships with default translations, which can be easily managed. `locale` sets the site's interface language. See [Translated pages](#translated-pages) for per-tree languages.
 
 ## Translated pages
 

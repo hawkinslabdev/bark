@@ -33,7 +33,7 @@ public sealed class LocaleCoverageTests
             .Select(f => Path.GetFileNameWithoutExtension(f)!)
             .ToHashSet(StringComparer.Ordinal);
 
-        Assert.Superset(new HashSet<string> { "en", "nl" }, codes);
+        Assert.Superset(new HashSet<string> { "en", "nl", "fr", "de", "pl", "it" }, codes);
     }
 
     [Theory]
