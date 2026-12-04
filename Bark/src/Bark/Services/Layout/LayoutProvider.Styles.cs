@@ -93,6 +93,9 @@ public static partial class LayoutProvider
         }}
         :root {{
             --topbar-height: 57px;
+            --bark-frame-max: 1600px;
+            --bark-frame-gutter: 1.5rem;
+            --bark-measure: 72ch;
             --drawer-top: var(--topbar-height);
         }}
         .icon-btn {{
@@ -199,9 +202,9 @@ public static partial class LayoutProvider
             align-items: center;
             justify-content: space-between;
             height: 100%;
-            max-width: 1600px;
+            max-width: var(--bark-frame-max);
             margin: 0 auto;
-            padding: 0 1.5rem;
+            padding: 0 var(--bark-frame-gutter);
             box-sizing: border-box;
             position: relative;
         }}
@@ -318,9 +321,9 @@ public static partial class LayoutProvider
             grid-template-columns: 18rem minmax(0, 1fr);
             grid-template-rows: 1fr auto;
             width: 100%;
-            max-width: 1600px;
+            max-width: var(--bark-frame-max);
             margin: 0 auto;
-            padding: 0 2rem;
+            padding: 0 var(--bark-frame-gutter);
             box-sizing: border-box;
             flex: 1 0 auto;
         }}
@@ -750,14 +753,13 @@ public static partial class LayoutProvider
             display: flex;
             flex-direction: column;
             flex: 1 1 auto;
-            max-width: 960px;
             min-width: 0;
         }}
-        .toc-collapsed .main-column {{
-            max-width: 1200px;
+        .layout:not(.bark-wide-layout, .bark-custom-width, .bark-home-layout, .bark-api-layout) .content > :is(p, ul, ol, dl, blockquote) {{
+            max-width: var(--bark-measure);
         }}
-        .bark-wide-layout .main-column {{
-            max-width: none;
+        .content :is(p, li, dd, blockquote) {{
+            text-wrap: pretty;
         }}
         @media (min-width: 1025px) {{
             .layout.bark-custom-width .main-column {{
@@ -785,9 +787,7 @@ public static partial class LayoutProvider
             flex-direction: column;
         }}
         .bark-home-content {{
-            max-width: 960px;
             margin: 0 auto;
-            padding: 0 2rem;
             flex: 1;
             display: flex;
             flex-direction: column;
@@ -798,7 +798,7 @@ public static partial class LayoutProvider
         }}
         .bark-hero {{
             text-align: center;
-            padding: 4.5rem 1.5rem 5rem;
+            padding: 4.5rem 0 5rem;
         }}
         .bark-hero-image {{
             font-size: 4rem;
@@ -836,11 +836,8 @@ public static partial class LayoutProvider
             margin: 0 auto 2.75rem;
         }}
         @media (min-width: 1500px) {{
-            .bark-home-content {{
-                max-width: 1180px;
-            }}
             .bark-hero {{
-                padding: 7rem 1.5rem 6.5rem;
+                padding: 7rem 0 6.5rem;
             }}
             .bark-hero-name,
             .bark-hero-text {{
@@ -984,9 +981,6 @@ public static partial class LayoutProvider
         }}
         .bark-hero-body {{
             min-width: 0;
-        }}
-        .bark-home-content:has(.bark-hero--split) {{
-            max-width: 1180px;
         }}
         @media (min-width: 769px) {{
             .bark-hero--split {{
@@ -1750,7 +1744,7 @@ public static partial class LayoutProvider
         }}
         .content h2:hover .header-anchor, .content h3:hover .header-anchor,
         .content h4:hover .header-anchor, .content h5:hover .header-anchor,
-        .content h6:hover .header-anchor, .header-anchor:focus {{
+        .content h6:hover .header-anchor {{
             opacity: 1;
         }}
         .content h2:not(.bark-feature-title):not(.bark-help-heading) {{
@@ -2402,7 +2396,9 @@ public static partial class LayoutProvider
             padding-top: 3rem;
         }}
         .sidebar-right {{
-            width: 16.5rem;
+            width: max-content;
+            min-width: 9rem;
+            max-width: 16.5rem;
             max-height: calc(100vh - var(--topbar-height) - 3rem);
             box-sizing: border-box;
             overflow-y: auto;
@@ -2580,14 +2576,7 @@ public static partial class LayoutProvider
         }}
         .bark-home-layout .site-footer {{
             width: 100%;
-            max-width: 960px;
-            margin: 0 auto;
-            padding: 0 2rem 1.25rem;
-        }}
-        @media (min-width: 1500px) {{
-            .bark-home-layout .site-footer {{
-                max-width: 1180px;
-            }}
+            padding: 0 0 1.25rem;
         }}
         .footer-bar {{
             border-top: 1px solid var(--border);
@@ -2663,10 +2652,6 @@ public static partial class LayoutProvider
         @media (max-width: 1279px) {{
             .toc-column {{
                 display: none;
-            }}
-            .main-column,
-            .toc-collapsed .main-column {{
-                max-width: 960px;
             }}
         }}
         @media (max-width: 1024px) {{
@@ -2757,8 +2742,11 @@ public static partial class LayoutProvider
             .bark-home-layout .site-footer {{
                 padding: 0 1.5rem 2rem;
             }}
+            .bark-home-content {{
+                padding: 0 1.5rem;
+            }}
             .bark-hero {{
-                padding: 2.5rem 1.5rem 3rem;
+                padding: 2.5rem 0 3rem;
             }}
             .bark-hero-name,
             .bark-hero-text {{

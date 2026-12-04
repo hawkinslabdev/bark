@@ -30,15 +30,15 @@ A ` dark` or ` light` suffix pins the color scheme, for example `"theme": "fores
 
 | Name | Look |
 |---|---|
-| `default` | Off-white ground and deep green accent. Two-line hero headline, outline icons beside each feature title under a hairline rule. |
-| `forest` | Warm paper and moss green. Features set as ledger rows: title on the left, entry on the right. |
-| `signal` | Deep charcoal and an amber accent, with a divided feature row. |
-| `blueprint` | Cyanotype: cobalt on white, pale lines on blueprint navy in dark mode. Features ruled into one square-cornered grid. |
-| `ocean` | Sea-mist blue ground and a deep petrol accent; deep sea-blue in dark mode. Feature row on a tinted band. |
-| `space` | Near-black navy and a periwinkle accent. The darkest built-in; features unruled with wide spacing. |
-| `solarized` | Solarized hues at reduced saturation: cream by day, teal by night, square buttons. |
-| `laserwave` | Synthwave violet with a hot magenta accent; feature icons in the cyan counterpart. |
-| `limelight` | Pale off-white with an electric lime accent and a cyan counterpart. Square corners; features split by vertical hairlines. |
+| `default` | Mint-tinted off-white ground and a deep green accent; near-black green in dark mode. |
+| `forest` | Warm paper and moss green; dark bark in dark mode. |
+| `signal` | Warm off-white and an amber accent; deep charcoal in dark mode. |
+| `blueprint` | Cyanotype: cobalt on cool paper, pale lines on blueprint navy in dark mode. |
+| `ocean` | Sea-mist blue ground and a deep petrol accent; deep sea-blue in dark mode. |
+| `space` | Lavender-grey and a periwinkle accent; near-black navy in dark mode. The darkest built-in. |
+| `solarized` | Solarized hues at reduced saturation: cream by day, teal by night. |
+| `laserwave` | Lavender and a hot magenta accent; synthwave violet in dark mode. Feature icons use the cyan counterpart. |
+| `limelight` | Pale lime-tinted ground with an electric lime accent and a cyan counterpart. |
 
 Every theme defines light **and** dark palettes, including `signal`, `laserwave` and `space`.
 
@@ -63,9 +63,9 @@ dotnet run --project src/Bark -- --export ./out --theme blueprint
 
 ### What a theme controls
 
-Colors, fonts, icon treatment, card treatment and hero styling.
+Colors in light and dark mode, and the color of feature icons and the hero headline.
 
-Themes do not affect navigation, content, URLs or front matter.
+Every theme uses the same layout: spacing, card shapes, corner radii and the feature grid are identical. Themes do not affect navigation, content, URLs or front matter.
 
 ## The theme folder
 
@@ -103,7 +103,7 @@ Defaults (`default` theme, light mode):
 | `--font-mono` | system stack | Code font. |
 
 > [!IMPORTANT]
-> Color overrides apply to light mode. `PrimaryColorDark` and `AccentLightDark` set the dark accent and accent tint. Other dark colors require `custom.css` rules for both `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) }` and `:root[data-theme="dark"]`, or a custom theme. Font overrides apply to both modes. If `DarkMode` is `false`: the page has no dark variant.
+> Color overrides apply to light mode and replace the selected theme's light colors. Dark mode keeps the selected theme's dark colors. If overrides change the light surfaces (`BgColor`, `TextColor`, `SidebarBg`, `BorderColor`, `CodeBg`): light and dark mode use different palettes. `PrimaryColorDark` and `AccentLightDark` set the dark accent and accent tint. Other dark colors require `custom.css` rules for both `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) }` and `:root[data-theme="dark"]`, or a custom theme. Font overrides apply to both modes. If `DarkMode` is `false`: the page has no dark variant.
 
 Set overrides in `theme.json` or in `Docs:Themes` in `appsettings.json`. Field names are the variable names in PascalCase:
 
@@ -166,6 +166,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
 > [!TIP]
 > `CustomCssUrl` in `Docs:Themes` or `theme.json` loads a stylesheet from another URL. It takes priority over `custom.css`.
+
+### Layout variables
+
+Page width and text width are CSS variables on `:root`. Set them in `custom.css`:
+
+| Variable | Default | Controls |
+|---|---|---|
+| `--bark-frame-max` | `1600px` | Maximum width of the header and the page body. |
+| `--bark-frame-gutter` | `1.5rem` | Horizontal padding of the header and the page body. |
+| `--bark-measure` | `72ch` | Maximum width of paragraphs, lists, definition lists and quotes. Headings, tables, code blocks and cards use the full content width. |
+
+```css
+:root {
+  --bark-frame-max: 1440px;
+  --bark-measure: 80ch;
+}
+```
+
+`--bark-measure` does not apply to pages with `layout: wide`, `layout: home`, `layout: api` or a `width` front matter value.
 
 ## Writing your own theme
 

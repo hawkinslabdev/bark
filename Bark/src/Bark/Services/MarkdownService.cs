@@ -358,7 +358,7 @@ public sealed partial class MarkdownService
             var inner = match.Groups[3].Value;
             var plainText = TagRegex().Replace(inner, string.Empty);
             return $"<h{level} id=\"{id}\" tabindex=\"-1\">{inner} " +
-                   $"<a class=\"header-anchor\" href=\"#{id}\" aria-label=\"{LayoutProvider.HtmlEncode(Localization.Default.PermalinkTo(plainText))}\">&#8203;</a></h{level}>";
+                   $"<a class=\"header-anchor\" href=\"#{id}\" aria-hidden=\"true\" tabindex=\"-1\" title=\"{LayoutProvider.HtmlEncode(Localization.Default.PermalinkTo(plainText))}\"></a></h{level}>";
         });
 
     [GeneratedRegex(@"<h([2-6]) id=""([^""]+)"">(.*?)</h\1>", RegexOptions.Singleline)]

@@ -1,6 +1,6 @@
 namespace Bark.Services.Theming.Themes;
 
-/// <summary>Near-black navy, periwinkle accent, unruled features with room around them. Darkest built-in.</summary>
+/// <summary>Lavender-grey by day, near-black navy by night, periwinkle accent. Darkest built-in.</summary>
 public sealed class SpaceTheme : IBarkTheme
 {
     public string Name => "space";
@@ -9,7 +9,7 @@ public sealed class SpaceTheme : IBarkTheme
 
     private static readonly ThemePalette Palette = new()
     {
-        Neutral = new(278, 0.018),
+        Neutral = new(278, 0.026),
         DarkNeutral = new(275, 0.035),
         Accent = new(275, 0.15),
         DarkGround = 0.13,
@@ -22,19 +22,8 @@ public sealed class SpaceTheme : IBarkTheme
     public IReadOnlyDictionary<string, string> DarkTokens { get; } = Palette.Dark();
 
     public string ComponentCss => """
-                .bark-features {
-                    gap: 3rem 4rem;
-                    margin-top: 1rem;
-                }
-                .bark-feature {
-                    border-top: 0;
-                    padding-top: 0;
-                }
                 .bark-feature-icon {
                     color: var(--accent);
-                }
-                .bark-feature-title {
-                    font-size: 1.1rem;
                 }
         """;
 }

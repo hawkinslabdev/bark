@@ -21,7 +21,7 @@ Pages without `layout: home` use the doc layout:
 - Left sidebar (auto-generated, or from `nav`/`sidebar` config). `sidebar: false` hides it per page.
 - Breadcrumbs.
 - Right-hand "On this page" table of contents; a disclosure below 1280px. `toc: false` hides it per page. See [Table of Contents](/reference/default-theme-toc).
-- Rendered Markdown content.
+- Rendered Markdown content. Paragraphs, lists and quotes are at most `--bark-measure` (`72ch`) wide. Headings, tables, code blocks and cards use the full content width. See [Layout variables](/guide/themes#layout-variables).
 - "Edit this page" link (if `editLink` is configured).
 - "Last updated" stamp (if enabled).
 - Prev/next pagination, derived from nav order.
@@ -53,7 +53,7 @@ The prose column applies to sites without navigation as well: every page without
 
 ## Wide
 
-`layout: wide` renders the document layout without a content width limit. The content fills the space between the sidebar and the table of contents. Without a sidebar and table of contents, the content fills the page width up to 1600px. Use this for wide tables, diagrams and dashboards.
+`layout: wide` renders the document layout without a content width limit. Paragraphs and lists use the full content width. The content fills the space between the sidebar and the table of contents. Without a sidebar and table of contents, the content fills the page width up to 1600px. Use this for wide tables, diagrams and dashboards.
 
 ```yaml
 ---

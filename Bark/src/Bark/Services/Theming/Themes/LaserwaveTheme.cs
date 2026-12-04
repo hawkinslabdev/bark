@@ -10,7 +10,7 @@ public sealed class LaserwaveTheme : IBarkTheme
 
     private static readonly ThemePalette Palette = new()
     {
-        Neutral = new(310, 0.018),
+        Neutral = new(310, 0.026),
         DarkNeutral = new(305, 0.035),
         Accent = new(350, 0.2),
         AccentAlt = new(205, 0.13),

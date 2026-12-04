@@ -48,7 +48,7 @@ public sealed record ThemePalette
         var bg = Surface(0, n.Chroma, n.Hue);
         var sidebar = Surface(0.022, n.Chroma * 1.15, n.Hue);
         var code = Surface(0.016, n.Chroma * 1.1, n.Hue);
-        var accentLight = Surface(dark ? 0.065 : 0.045, Math.Min(Accent.Chroma * 0.3, 0.045), Accent.Hue);
+        var accentLight = Surface(dark ? 0.065 : 0.06, Math.Min(Accent.Chroma * (dark ? 0.3 : 0.4), dark ? 0.045 : 0.06), Accent.Hue);
         var border = Solve(ground + (step * (dark ? 0.1 : 0.085)), n.Chroma * 1.4, n.Hue, 1.25, [bg], dark);
         var selection = Surface(dark ? 0.2 : 0.11, Accent.Chroma * 0.45, Accent.Hue);
 

@@ -9,7 +9,7 @@ public sealed class DefaultTheme : IBarkTheme
 
     private static readonly ThemePalette Palette = new()
     {
-        Neutral = new(150, 0.005),
+        Neutral = new(155, 0.012),
         Accent = new(160, 0.12),
         DarkGround = 0.17
     };
