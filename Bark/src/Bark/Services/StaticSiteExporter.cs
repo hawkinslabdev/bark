@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Hosting.Server.Features;
 using Bark.Configuration;
 using Bark.Models;
 using Bark.Serialization;
+using Bark.Services.Layout;
 using Bark.Services.Rendering;
 
 namespace Bark.Services;
@@ -20,7 +21,7 @@ public static class StaticSiteExporter
         var address = app.Services.GetRequiredService<IServer>()
             .Features.Get<IServerAddressesFeature>()!.Addresses.First();
 
-        using var client = new HttpClient { BaseAddress = new Uri(address) };
+        using var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { BaseAddress = new Uri(address) };
 
         var docs = app.Services.GetRequiredService<DocumentationService>();
         var pages = await docs.GetAllPagesAsync(cancellationToken);
@@ -35,14 +36,25 @@ public static class StaticSiteExporter
         {
             var requestPath = path == "index" ? "/" : $"/{path}";
             using var response = await client.GetAsync(requestPath, cancellationToken);
-            var html = WithCspMeta(
-                await response.Content.ReadAsStringAsync(cancellationToken), response);
+            if (response.StatusCode == HttpStatusCode.NotFound)
+                continue;
+
+            string html;
+            if (response.Headers.Location is { } location)
+            {
+                html = RedirectStub(location.OriginalString);
+            }
+            else
+            {
+                html = WithCspMeta(await response.Content.ReadAsStringAsync(cancellationToken), response);
+                var depth = path == "index" ? 0 : path.Split('/').Length;
+                var relativePrefix = string.Concat(Enumerable.Repeat("../", depth));
+                html = html.Replace($"{basePath}/bark.css", $"{relativePrefix}bark.css")
+                           .Replace($"{basePath}/bark.js", $"{relativePrefix}{ScriptPath(LocaleRouting.LocaleOf(path, docs.LocaleCodes, docs.RootLocale), docs.RootLocale)}");
+            }
+
             if (publicPrefix is not null)
                 html = html.Replace(originPrefix, publicPrefix);
-            var depth = path == "index" ? 0 : path.Split('/').Length;
-            var relativePrefix = string.Concat(Enumerable.Repeat("../", depth));
-            html = html.Replace($"{basePath}/bark.css", $"{relativePrefix}bark.css")
-                       .Replace($"{basePath}/bark.js", $"{relativePrefix}{ScriptPath(LocaleRouting.LocaleOf(path, docs.LocaleCodes, docs.RootLocale), docs.RootLocale)}");
             var targetFile = path == "index"
                 ? Path.Combine(outputDir, "index.html")
                 : Path.Combine(outputDir, path, "index.html");
@@ -116,6 +128,9 @@ public static class StaticSiteExporter
 
         foreach (var code in treeCodes)
         {
+            if (seen.Add(code))
+                paths.Add(code);
+
             if (LocaleRouting.FallbackTreeOf(config, code) is not { } source)
                 continue;
 
@@ -125,6 +140,15 @@ public static class StaticSiteExporter
         }
 
         return paths;
+    }
+
+    // Static hosts cannot send 302 responses.
+    internal static string RedirectStub(string target)
+    {
+        var encoded = LayoutProvider.HtmlEncode(target);
+        return $"<!DOCTYPE html><html><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\">" +
+               $"<meta http-equiv=\"refresh\" content=\"0; url={encoded}\"><link rel=\"canonical\" href=\"{encoded}\"><title>Redirecting</title></head>" +
+               $"<body><a href=\"{encoded}\">{encoded}</a></body></html>";
     }
 
     // CSP only ever existed as a response header, so a published export had no policy at all.

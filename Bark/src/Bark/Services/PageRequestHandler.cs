@@ -137,6 +137,13 @@ public sealed class PageRequestHandler
         if (page == null && isRootRequest)
             page = await BuildSafeRootPage(_docs, basePath, l, context.RequestAborted);
 
+        if (page == null && route.Prefix.Length > 0 && path.Equals(route.Prefix, StringComparison.OrdinalIgnoreCase)
+            && await FirstPageInTreeAsync(route, config, context.RequestAborted) is { } firstPage)
+        {
+            context.Response.Redirect(UrlPaths.Href(basePath, firstPage) + context.Request.QueryString);
+            return;
+        }
+
         if (page == null && VersionSwitcherRenderer.LatestAlias(VersionSwitcherRenderer.Active(config), basePath, path) is { } latestTarget)
         {
             context.Response.Redirect(latestTarget + context.Request.QueryString);
@@ -404,6 +411,16 @@ public sealed class PageRequestHandler
             return page;
 
         return await _docs.GetPageAsync(LocaleRouting.Delocalize(localePrefix, path), cancellationToken);
+    }
+
+    private async Task<string?> FirstPageInTreeAsync(LocaleRoute route, Config? config, CancellationToken cancellationToken)
+    {
+        var sidebarPaths = (LocaleRouting.SidebarFor(config, route.Prefix)?.Values ?? Enumerable.Empty<List<NavEntry>>())
+            .SelectMany(NavigationHtmlRenderer.FlattenNavEntries)
+            .Select(p => p is null ? null : NavigationHtmlRenderer.LocalizeLink(route.Prefix, p));
+        var navPaths = NavigationHtmlRenderer.FlattenNavigation(await _docs.GetNavigationAsync(route.Code, cancellationToken));
+        return sidebarPaths.Concat(navPaths).FirstOrDefault(p =>
+            p is { Length: > 0 } && !UrlPaths.IsExternal(p) && !p.Equals(route.Prefix, StringComparison.OrdinalIgnoreCase) && _docs.PathResolves(p));
     }
 
     private static async Task<DocumentationPage> BuildSafeRootPage(DocumentationService docs, string basePath, Localization l, CancellationToken cancellationToken)

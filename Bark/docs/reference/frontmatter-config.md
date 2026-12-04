@@ -50,6 +50,8 @@ A page with `redirect` returns a temporary (302) redirect to the target instead 
 
 Root-relative targets (starting with `/`) are prefixed with the base path.
 
+Static export writes a redirect page at the page path. The redirect page has a `meta refresh` to the target, a `canonical` link to the target, and `noindex`.
+
 Absolute `http://` and `https://` targets are allowed only for the site's own host or hosts listed in `redirectHosts` in [`config.json`](/reference/site-config). Other targets are ignored with a logged warning, and the page renders normally. This prevents content contributors from creating an open redirect.
 
 Relative targets containing a backslash, whitespace or a control character are also ignored, because browsers resolve `/\example.com` to an external host.

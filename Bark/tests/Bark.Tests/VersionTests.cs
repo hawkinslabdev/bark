@@ -25,6 +25,7 @@ public sealed class VersionWebApplicationFactory : WebApplicationFactory<Program
     {
         Directory.CreateDirectory(Path.Combine(DocsDir, "guide"));
         Directory.CreateDirectory(Path.Combine(DocsDir, "v1.0", "guide"));
+        Directory.CreateDirectory(Path.Combine(DocsDir, "v0.9", "guide"));
 
         File.WriteAllText(Path.Combine(DocsDir, "index.md"), "# Latest home\n");
         File.WriteAllText(Path.Combine(DocsDir, "guide", "install.md"), "# Install\n\nLatest install zebra.\n\nSee [deploy](/guide/deploy).\n");
@@ -32,6 +33,7 @@ public sealed class VersionWebApplicationFactory : WebApplicationFactory<Program
         File.WriteAllText(Path.Combine(DocsDir, "v1.0", "index.md"), "# Old home\n");
         File.WriteAllText(Path.Combine(DocsDir, "v1.0", "guide", "install.md"), "# Install\n\nOld install giraffe.\n\nSee [steps](/guide/install#steps) and [sheet](/assets/sheet.pdf).\n");
         File.WriteAllText(Path.Combine(DocsDir, "v1.0", "guide", "setup.md"), "# Setup\n\nOld setup page.\n");
+        File.WriteAllText(Path.Combine(DocsDir, "v0.9", "guide", "start.md"), "# Start\n");
         File.WriteAllText(Path.Combine(DocsDir, "config.json"), """
             {
               "lang": "en",
@@ -43,6 +45,13 @@ public sealed class VersionWebApplicationFactory : WebApplicationFactory<Program
                     "link": "/v1.0/",
                     "sidebar": {
                       "/guide/": [ { "title": "Old guide", "items": [ { "title": "Setup", "path": "guide/setup" } ] } ]
+                    }
+                  },
+                  {
+                    "text": "v0.9",
+                    "link": "/v0.9/",
+                    "sidebar": {
+                      "/guide/": [ { "title": "Older guide", "items": [ { "title": "Start", "path": "guide/start" } ] } ]
                     }
                   }
                 ]
@@ -90,6 +99,16 @@ public sealed class VersionTests : IClassFixture<VersionWebApplicationFactory>
         var response = await _factory.CreateClient().GetAsync("/v1.0/guide/deploy");
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task VersionRoot_WithoutIndex_RedirectsToFirstSidebarPage()
+    {
+        var client = _factory.CreateClient(new() { AllowAutoRedirect = false });
+        var response = await client.GetAsync("/v0.9/");
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal("/v0.9/guide/start/", response.Headers.Location?.OriginalString);
     }
 
     [Fact]

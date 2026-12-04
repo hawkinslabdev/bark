@@ -19,4 +19,22 @@ public sealed class StaticSiteExporterTests
         // A locale page is never re-prefixed with another locale.
         Assert.DoesNotContain("de/nl", paths);
     }
+
+    [Fact]
+    public void ExportPaths_IncludesVersionRootsWithoutIndex()
+    {
+        var config = new Config { Lang = "en", Versions = VersionConfigs.Folders("v1.0") };
+        var paths = StaticSiteExporter.ExportPaths(["index", "v1.0/guide/install"], config);
+
+        Assert.Contains("v1.0", paths);
+    }
+
+    [Fact]
+    public void RedirectStub_HtmlEncodesTarget()
+    {
+        var html = StaticSiteExporter.RedirectStub("/v1.0/guide/\"a&b/");
+
+        Assert.Contains("content=\"0; url=/v1.0/guide/&quot;a&amp;b/\"", html);
+        Assert.DoesNotContain("\"a&b", html);
+    }
 }

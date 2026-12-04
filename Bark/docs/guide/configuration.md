@@ -274,6 +274,7 @@ docs/
 - The switcher entry of a folder version links to the same page in that version. If the page does not exist in that version: the entry links to the version home. Entries without a folder link to the root of that deploy.
 - Pages of an older version render a notice with a link to the latest version, are marked `noindex`, and are left out of the sitemap and feed.
 - A page missing from a version returns `404`. Versions do not fall back to pages of the latest version.
+- If a version folder has no `index.md`: the version home redirects to the first page of the version `sidebar`. If the version has no `sidebar`: the version home redirects to the first page of the version navigation. Static export writes a redirect page at the version home.
 
 ::: tip
 To archive the current documentation as a folder version, copy `docs/` (without `locale/`, `assets/` and `config.json`) to `docs/<version>/`, add an entry with `"link": "/<version>/"`, and copy the site `sidebar` to its `sidebar`.
