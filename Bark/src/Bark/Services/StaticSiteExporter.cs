@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Bark.Configuration;
@@ -7,10 +8,11 @@ using Bark.Models;
 using Bark.Serialization;
 using Bark.Services.Layout;
 using Bark.Services.Rendering;
+using Bark.Services.Theming;
 
 namespace Bark.Services;
 
-public static class StaticSiteExporter
+public static partial class StaticSiteExporter
 {
     public static async Task RunAsync(WebApplication app, string outputDir, string? baseUrl, CancellationToken cancellationToken)
     {
@@ -30,7 +32,11 @@ public static class StaticSiteExporter
 
         var originPrefix = address.TrimEnd('/');
         var publicPrefix = string.IsNullOrEmpty(baseUrl) ? null : baseUrl.TrimEnd('/');
-        var basePath = app.Services.GetRequiredService<PageRequestSettings>().BasePath;
+        var settings = app.Services.GetRequiredService<PageRequestSettings>();
+        var basePath = settings.BasePath;
+        var themeOptions = app.Services.GetRequiredService<ThemeOptions>();
+        var (themeName, themeMode) = ThemeSelection.Split(settings.CliTheme ?? themeOptions.Name ?? docs.SiteConfig?.Theme);
+        var stubTheme = new RedirectTheme(ThemeRegistry.Resolve(themeName), themeMode, ThemeProvider.UseDarkMode(themeOptions), basePath);
 
         foreach (var path in ExportPaths(pages.Select(p => p.Path), docs.SiteConfig))
         {
@@ -42,7 +48,7 @@ public static class StaticSiteExporter
             string html;
             if (response.Headers.Location is { } location)
             {
-                html = RedirectStub(location.OriginalString);
+                html = RedirectStub(location.OriginalString, stubTheme, await TargetTitleAsync(client, location, cancellationToken));
             }
             else
             {
@@ -142,16 +148,40 @@ public static class StaticSiteExporter
         return paths;
     }
 
+    internal sealed record RedirectTheme(IBarkTheme Theme, ThemeMode Mode, bool EnableDarkMode, string BasePath);
+
     // Static hosts cannot send 302 responses; meta refresh is the fallback if CSP blocks inline script.
-    internal static string RedirectStub(string target)
+    // Firefox and WebKit paint the stub while the target loads, so it carries the theme canvas and the stored light/dark choice.
+    internal static string RedirectStub(string target, RedirectTheme theme, string? title = null)
     {
         var encoded = LayoutProvider.HtmlEncode(target);
+        var encodedTitle = LayoutProvider.HtmlEncode(title ?? target);
         var script = System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(target);
-        return $"<!DOCTYPE html><html><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><meta name=\"color-scheme\" content=\"light dark\">" +
+        var dark = theme.EnableDarkMode || theme.Mode == ThemeMode.Dark;
+        return $"<!DOCTYPE html><html{LayoutProvider.GetThemeAttribute(theme.Mode, theme.EnableDarkMode)}><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\">" +
+               $"<style>{ThemeCssBuilder.BuildCanvasCss(theme.Theme, dark)}</style>" +
+               LayoutProvider.GetBrowserStateHead(theme.BasePath, "", theme.Mode, theme.EnableDarkMode) +
                $"<script>location.replace(\"{script}\")</script>" +
-               $"<meta http-equiv=\"refresh\" content=\"0; url={encoded}\"><link rel=\"canonical\" href=\"{encoded}\"><title>Redirecting</title></head>" +
+               $"<meta http-equiv=\"refresh\" content=\"0; url={encoded}\"><link rel=\"canonical\" href=\"{encoded}\"><title>{encodedTitle}</title></head>" +
                $"<body><noscript><a href=\"{encoded}\">{encoded}</a></noscript></body></html>";
     }
+
+    // The stub is on screen while the target loads, so its tab shows the target's title instead of a placeholder.
+    private static async Task<string?> TargetTitleAsync(HttpClient client, Uri location, CancellationToken cancellationToken)
+    {
+        if (location.IsAbsoluteUri || location.OriginalString.StartsWith("//", StringComparison.Ordinal))
+            return null;
+
+        using var response = await client.GetAsync(location.OriginalString, cancellationToken);
+        if (!response.IsSuccessStatusCode)
+            return null;
+
+        var match = TitlePattern().Match(await response.Content.ReadAsStringAsync(cancellationToken));
+        return match.Success ? WebUtility.HtmlDecode(match.Groups[1].Value) : null;
+    }
+
+    [GeneratedRegex(@"<title>([^<]*)</title>")]
+    private static partial Regex TitlePattern();
 
     // CSP only ever existed as a response header, so a published export had no policy at all.
     // frame-ancestors is ignored in a meta policy and only logs a console warning, so it is dropped.

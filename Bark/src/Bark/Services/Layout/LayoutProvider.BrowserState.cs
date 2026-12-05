@@ -4,7 +4,7 @@ namespace Bark.Services.Layout;
 
 public static partial class LayoutProvider
 {
-    private static string GetThemeAttribute(ThemeMode mode, bool enableDarkMode) => mode switch
+    internal static string GetThemeAttribute(ThemeMode mode, bool enableDarkMode) => mode switch
     {
         ThemeMode.Dark => " data-theme=\"dark\"",
         ThemeMode.Light => " data-theme=\"light\"",
@@ -12,7 +12,7 @@ public static partial class LayoutProvider
         _ => "",
     };
 
-    private static string GetBrowserStateHead(string basePath, string nonceAttr, ThemeMode mode, bool enableDarkMode, bool hasToc = false)
+    internal static string GetBrowserStateHead(string basePath, string nonceAttr, ThemeMode mode, bool enableDarkMode, bool hasToc = false)
     {
         var colorScheme = mode switch
         {
