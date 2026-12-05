@@ -36,5 +36,6 @@ public sealed class StaticSiteExporterTests
 
         Assert.Contains("content=\"0; url=/v1.0/guide/&quot;a&amp;b/\"", html);
         Assert.DoesNotContain("\"a&b", html);
+        Assert.Contains("location.replace(\"/v1.0/guide/\\u0022a\\u0026b/\")", html);
     }
 }

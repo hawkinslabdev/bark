@@ -142,13 +142,15 @@ public static class StaticSiteExporter
         return paths;
     }
 
-    // Static hosts cannot send 302 responses.
+    // Static hosts cannot send 302 responses; meta refresh is the fallback if CSP blocks inline script.
     internal static string RedirectStub(string target)
     {
         var encoded = LayoutProvider.HtmlEncode(target);
-        return $"<!DOCTYPE html><html><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\">" +
+        var script = System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(target);
+        return $"<!DOCTYPE html><html><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><meta name=\"color-scheme\" content=\"light dark\">" +
+               $"<script>location.replace(\"{script}\")</script>" +
                $"<meta http-equiv=\"refresh\" content=\"0; url={encoded}\"><link rel=\"canonical\" href=\"{encoded}\"><title>Redirecting</title></head>" +
-               $"<body><a href=\"{encoded}\">{encoded}</a></body></html>";
+               $"<body><noscript><a href=\"{encoded}\">{encoded}</a></noscript></body></html>";
     }
 
     // CSP only ever existed as a response header, so a published export had no policy at all.
