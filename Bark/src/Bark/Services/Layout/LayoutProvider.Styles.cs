@@ -94,7 +94,7 @@ public static partial class LayoutProvider
             --topbar-height: 57px;
             --bark-frame-max: 1600px;
             --bark-frame-gutter: 1.5rem;
-            --bark-measure: 72ch;
+            --bark-measure: 100ch;
             --drawer-top: var(--topbar-height);
         }}
         .icon-btn {{
