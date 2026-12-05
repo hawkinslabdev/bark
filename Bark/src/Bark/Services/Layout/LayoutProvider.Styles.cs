@@ -91,6 +91,11 @@ public static partial class LayoutProvider
         .no-theme-transition, .no-theme-transition * {{
             transition: none !important;
         }}
+        @media (prefers-reduced-motion: no-preference) {{
+            @view-transition {{
+                navigation: auto;
+            }}
+        }}
         :root {{
             --topbar-height: 57px;
             --bark-frame-max: 1600px;
