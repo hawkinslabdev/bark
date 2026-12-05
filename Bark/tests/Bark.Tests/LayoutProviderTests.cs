@@ -282,7 +282,7 @@ public sealed class LayoutProviderTests
     [Theory]
     [InlineData(true, "light dark")]
     [InlineData(false, "light")]
-    public void BrowserState_UsesSameNonceAndMountBeforeStylesOnPagesAnd404s(bool enableDarkMode, string scheme)
+    public void BrowserState_UsesSameNonceAndBlocksBodyUntilStylesLoad(bool enableDarkMode, string scheme)
     {
         const string basePath = "/project";
         const string nonce = "test-nonce";
@@ -296,7 +296,7 @@ public sealed class LayoutProviderTests
         Assert.Contains($"<meta name=\"color-scheme\" content=\"{scheme}\">", notFound);
         Assert.Contains(bootstrapTag, page);
         Assert.Contains(bootstrapTag, notFound);
-        Assert.True(page.IndexOf(bootstrapTag, StringComparison.Ordinal) < page.IndexOf("/project/bark.css", StringComparison.Ordinal));
+        Assert.True(page.IndexOf(bootstrapTag, StringComparison.Ordinal) > page.IndexOf("/project/bark.css", StringComparison.Ordinal));
         Assert.True(notFound.IndexOf(bootstrapTag, StringComparison.Ordinal) < notFound.IndexOf($"<style nonce=\"{nonce}\">", StringComparison.Ordinal));
     }
 

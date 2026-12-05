@@ -190,7 +190,6 @@ public static partial class LayoutProvider
 <html lang=""{HtmlEncode(lang)}"" class=""theme-{HtmlEncode(activeTheme.Name)}""{forcedThemeAttr}>
 <head>
     <meta charset=""UTF-8"">
-    {browserStateHead}
     <style{nonceAttr}>{canvasCss}</style>
     <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
     <title>{HtmlEncode(title)}</title>
@@ -204,6 +203,7 @@ public static partial class LayoutProvider
     {headTagsHtml}
     {GetStylesLink(themeTokenCss, activeTheme.ComponentCss, basePath)}
     {themeCss}
+    {browserStateHead}
     {(hasMath ? $"<link rel=\"stylesheet\" href=\"{basePath}/css/katex.min.css\">" : "")}
     {mermaidHeadHtml}
     {apiHeadHtml}
