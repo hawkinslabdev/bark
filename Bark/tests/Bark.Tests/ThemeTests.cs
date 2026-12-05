@@ -272,8 +272,10 @@ public sealed partial class ThemeCssIntegrityTests
     [MemberData(nameof(ThemeNames))]
     public void ThemeCssIsServedFromTheExternalStylesheet(string name)
     {
-        var html = Render(ThemeRegistry.Resolve(name), nonce: "test-nonce");
-        Assert.Equal(0, StylePattern().Count(html));
+        var theme = ThemeRegistry.Resolve(name);
+        var html = Render(theme, nonce: "test-nonce");
+        var inline = Assert.Single(StylePattern().Matches(html));
+        Assert.Equal(ThemeCssBuilder.BuildCanvasCss(theme, enableDarkMode: true), inline.Groups[1].Value);
         Assert.Contains("<link rel=\"stylesheet\" href=\"/bark.css?v=", html, StringComparison.Ordinal);
     }
 
@@ -325,7 +327,7 @@ public sealed partial class ThemeCssIntegrityTests
     [GeneratedRegex(@"var\((--[a-z0-9-]+)")]
     private static partial Regex ReferencePattern();
 
-    [GeneratedRegex(@"<style[^>]*>")]
+    [GeneratedRegex(@"<style[^>]*>(.*?)</style>", RegexOptions.Singleline)]
     private static partial Regex StylePattern();
 
 }
@@ -382,5 +384,17 @@ public sealed class ThemeSelectionTests
         Assert.Contains("id=\"theme-toggle\"", html, StringComparison.Ordinal);
         var htmlTag = html.Substring(html.IndexOf("<html", StringComparison.Ordinal), 200);
         Assert.DoesNotContain("data-theme=", htmlTag, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void BuildCanvasCss_PaintsBothModesWithoutOutrankingStylesheet()
+    {
+        var theme = ThemeRegistry.Resolve("space");
+        var css = ThemeCssBuilder.BuildCanvasCss(theme, enableDarkMode: true);
+
+        Assert.Contains($":where(html){{background-color:{theme.LightTokens["--bg-color"]}}}", css, StringComparison.Ordinal);
+        Assert.Contains(theme.DarkTokens["--bg-color"], css, StringComparison.Ordinal);
+        Assert.DoesNotContain("prefers-color-scheme", ThemeCssBuilder.BuildCanvasCss(theme, enableDarkMode: false), StringComparison.Ordinal);
+        Assert.DoesNotMatch(@"(^|[{}])html", css);
     }
 }

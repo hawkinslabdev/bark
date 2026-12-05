@@ -42,7 +42,6 @@ public static partial class LayoutProvider
             color: var(--text-color);
             line-height: 1.6;
             -webkit-font-smoothing: antialiased;
-            transition: background-color 0.15s ease, color 0.15s ease;
         }}
         #scroll-indicator {{
             position: fixed;

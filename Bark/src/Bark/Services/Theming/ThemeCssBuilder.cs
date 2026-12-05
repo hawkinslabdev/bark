@@ -30,6 +30,19 @@ public static class ThemeCssBuilder
         return sb.ToString();
     }
 
+    /// <summary>Inline <c>html</c> background per mode. Applies before the external stylesheet loads.</summary>
+    public static string BuildCanvasCss(IBarkTheme theme, bool enableDarkMode)
+    {
+        var light = Merge(ThemeDefaults.Light, theme.LightTokens)["--bg-color"];
+        var css = $":where(html){{background-color:{light}}}";
+        if (!enableDarkMode)
+            return css;
+        var dark = Merge(Merge(ThemeDefaults.Light, theme.LightTokens), theme.DarkTokens)["--bg-color"];
+        return css +
+               $"@media (prefers-color-scheme: dark){{:where(html:not([data-theme=\"light\"])){{background-color:{dark}}}}}" +
+               $":where(html[data-theme=\"dark\"]){{background-color:{dark}}}";
+    }
+
     /// <summary>The four tokens <c>Get404Layout</c> inlines in its own miniature stylesheet.</summary>
     public static string BuildMinimalTokenCss(IBarkTheme theme)
     {

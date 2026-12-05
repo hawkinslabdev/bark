@@ -164,6 +164,7 @@ public static partial class LayoutProvider
         var activeTheme = theme ?? ThemeRegistry.Default;
         var themeTokenCss = ThemeCssBuilder.BuildTokenCss(activeTheme, enableDarkMode || themeMode == ThemeMode.Dark);
         var browserStateHead = GetBrowserStateHead(basePath, nonceAttr, themeMode, enableDarkMode, sidebarRightHtml.Length > 0);
+        var canvasCss = ThemeCssBuilder.BuildCanvasCss(activeTheme, enableDarkMode || themeMode == ThemeMode.Dark);
         // Raw diagram source stays hidden until Mermaid marks it processed; without scripting it is the only fallback.
         var mermaidHeadHtml = hasMermaid
             ? $"<script defer src=\"{basePath}/js/mermaid.min.js\"></script><noscript><style>.mermaid:not([data-processed]){{visibility:visible}}</style></noscript>"
@@ -190,6 +191,7 @@ public static partial class LayoutProvider
 <head>
     <meta charset=""UTF-8"">
     {browserStateHead}
+    <style{nonceAttr}>{canvasCss}</style>
     <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
     <title>{HtmlEncode(title)}</title>
     {descriptionHtml}
