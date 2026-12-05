@@ -797,6 +797,7 @@ public static partial class LayoutProvider
             display: flex;
             flex-direction: column;
             width: 100%;
+            max-width: 72rem;
         }}
         .bark-home-content .content-footer {{
             margin-top: auto;
