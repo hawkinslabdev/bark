@@ -366,6 +366,9 @@ public static partial class LayoutProvider
             scrollbar-color: color-mix(in oklab, var(--text-muted) 45%, transparent) transparent;
         }}
         .brand a {{
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
             font-size: 1.1rem;
             font-weight: 600;
             letter-spacing: -0.02em;
@@ -378,8 +381,6 @@ public static partial class LayoutProvider
         .brand img {{
             height: 22px;
             width: auto;
-            vertical-align: middle;
-            margin-right: 0.75rem;
         }}
         .theme-toggle .icon-moon {{
             display: none;
