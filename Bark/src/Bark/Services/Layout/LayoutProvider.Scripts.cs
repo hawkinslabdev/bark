@@ -62,7 +62,7 @@ public static partial class LayoutProvider
                 }}, 5000);
             }}
 
-            if (sidebarLeft) {{
+            if (sidebarLeft && menuToggle) {{
                 function closeSidebar() {{
                     sidebarLeft.classList.remove('open');
                     sidebarOverlay.classList.remove('open');
