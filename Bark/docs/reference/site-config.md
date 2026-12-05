@@ -12,7 +12,7 @@ Configuration is split across two files:
 
 `config.json` can be versioned with the docs independently of server deployment.
 
-Guide: [Configuration](/guide/configuration).
+If you're looking for a configuration guide, please visit [Configuration](/guide/configuration).
 
 ## Server settings
 
@@ -38,7 +38,7 @@ Theme sources in `wwwroot/theme/`, loaded at startup: `custom.css` (after the bu
 
 `Docs:Themes` in `appsettings.json` accepts the same options. When present, it replaces `theme.json`; the sources are not merged.
 
-Guide: [Themes](/guide/themes).
+If you're looking for a guide, please visit [Themes](/guide/themes).
 
 **Configuration**
 

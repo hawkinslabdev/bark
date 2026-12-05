@@ -249,16 +249,6 @@
       "icon": "mastodon",
       "url": "https://fosstodon.org/@example",
       "title": "Mastodon"
-    },
-    {
-      "icon": "peertube",
-      "url": "https://peertube.tv/a/example",
-      "title": "PeerTube"
-    },
-    {
-      "icon": "pixelfed",
-      "url": "https://pixelfed.social/example",
-      "title": "Pixelfed"
     }
   ],
   "editLink": {
