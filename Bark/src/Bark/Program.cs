@@ -80,7 +80,8 @@ try
         sp.GetRequiredService<ISyntaxHighlighter>(), basePath,
         sp.GetRequiredService<CodeGroupIconOptions>(),
         sp.GetRequiredService<MathRenderer>(),
-        sp.GetRequiredService<ILogger<MarkdownService>>()));
+        sp.GetRequiredService<ILogger<MarkdownService>>(),
+        (webRootPath, docsRootAbsolute)));
     builder.Services.AddSingleton<DocumentationService>();
     builder.Services.AddHostedService(sp => sp.GetRequiredService<DocumentationService>());
     builder.Services.AddSingleton<IExtensionSource>(sp => sp.GetRequiredService<DocumentationService>());

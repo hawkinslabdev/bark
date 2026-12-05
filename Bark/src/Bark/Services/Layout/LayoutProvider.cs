@@ -17,6 +17,7 @@ public static partial class LayoutProvider
         string? themeCss = null,
         string? brandText = null,
         string? brandImage = null,
+        (int Width, int Height)? brandImageSize = null,
         bool enableDarkMode = true,
         string? footerHtml = null,
         string? socialLinksHtml = null,
@@ -216,7 +217,7 @@ public static partial class LayoutProvider
         <div class=""topbar-inner"">
             <div class=""topbar-left"">
                 {menuToggleHtml}
-                <div class=""brand""><a href=""{homeHref}"">{(brandImageSrc is not null ? $"<img src=\"{HtmlEncode(brandImageSrc)}\" alt=\"\">" : "")}{brandText ?? "Bark"}</a></div>
+                <div class=""brand""><a href=""{homeHref}"">{(brandImageSrc is not null ? $"<img src=\"{HtmlEncode(brandImageSrc)}\"{(brandImageSize is { } brandSize ? $" width=\"{brandSize.Width}\" height=\"{brandSize.Height}\"" : "")} alt=\"\">" : "")}{brandText ?? "Bark"}</a></div>
                 {searchTriggerHtml}
             </div>
             {topNavHtml}

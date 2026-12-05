@@ -362,6 +362,7 @@ public sealed class PageRequestHandler
             themeCss: combinedThemeCss,
             brandText: brandText,
             brandImage: brandImage,
+            brandImageSize: ImageDimensions.ForSitePath(brandImage, basePath, _settings.WebRootPath, _settings.DocsRootAbsolute),
             enableDarkMode: ThemeProvider.UseDarkMode(_themeOptions),
             showScrollIndicator: ThemeProvider.ShowScrollIndicator(_themeOptions),
             footerHtml: footerHtml,

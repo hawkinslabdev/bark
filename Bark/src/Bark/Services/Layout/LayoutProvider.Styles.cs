@@ -809,6 +809,8 @@ public static partial class LayoutProvider
         .bark-hero-image img {{
             max-width: 200px;
             max-height: 200px;
+            height: auto;
+            object-fit: contain;
         }}
         .bark-hero-name {{
             font-size: 3rem;

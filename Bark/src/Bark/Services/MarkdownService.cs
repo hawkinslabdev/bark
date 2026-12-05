@@ -25,6 +25,7 @@ public sealed partial class MarkdownService
     private readonly MarkdownPipeline _pipeline;
     private readonly IDeserializer _yamlDeserializer;
     private readonly string _basePath;
+    private readonly (string WebRoot, string DocsRoot)? _assetRoots;
     private readonly ILogger<MarkdownService>? _logger;
 
     public MarkdownService(
@@ -32,9 +33,11 @@ public sealed partial class MarkdownService
         string basePath = "",
         CodeGroupIconOptions? codeGroupIcons = null,
         MathRenderer? mathRenderer = null,
-        ILogger<MarkdownService>? logger = null)
+        ILogger<MarkdownService>? logger = null,
+        (string WebRoot, string DocsRoot)? assetRoots = null)
     {
         _basePath = basePath;
+        _assetRoots = assetRoots;
         _logger = logger;
         var builder = new MarkdownPipelineBuilder()
             .UseAbbreviations()
@@ -116,7 +119,7 @@ public sealed partial class MarkdownService
         html = RewriteAbbreviations(html);
 
         if (frontMatter?.Layout == "home")
-            html = RenderHomePage(frontMatter, _basePath, localePrefix) + html;
+            html = RenderHomePage(frontMatter, _basePath, localePrefix, _assetRoots) + html;
         else if (frontMatter?.Layout == "help")
             html = RenderHelpPage(frontMatter, _basePath, localePrefix, localization ?? Localization.Default) + html;
 
@@ -175,7 +178,14 @@ public sealed partial class MarkdownService
     private const string SearchIcon =
         "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M21 21l-4.3-4.3\"/></svg>";
 
-    private static string RenderHomePage(FrontMatter frontMatter, string basePath, string localePrefix)
+    private static string HeroImage(string src, string basePath, (string WebRoot, string DocsRoot)? assetRoots)
+    {
+        var size = assetRoots is { } roots ? ImageDimensions.ForSitePath(src, basePath, roots.WebRoot, roots.DocsRoot) : null;
+        var dimensions = size is { } s ? $" width=\"{s.Width}\" height=\"{s.Height}\"" : "";
+        return $"<img src=\"{WebUtility.HtmlEncode(src)}\"{dimensions} alt=\"\">";
+    }
+
+    private static string RenderHomePage(FrontMatter frontMatter, string basePath, string localePrefix, (string WebRoot, string DocsRoot)? assetRoots)
     {
         var hero = frontMatter.Hero;
         var isBanner = hero?.Variant == "banner";
@@ -192,7 +202,7 @@ public sealed partial class MarkdownService
             {
                 sb.Append("<div class=\"bark-hero-image\">")
                     .Append(hasImageFile
-                        ? $"<img src=\"{WebUtility.HtmlEncode(PrefixInternalAsset(hero.Image, basePath))}\" alt=\"\">"
+                        ? HeroImage(PrefixInternalAsset(hero.Image, basePath), basePath, assetRoots)
                         : WebUtility.HtmlEncode(hero.Image))
                     .Append("</div>");
             }
