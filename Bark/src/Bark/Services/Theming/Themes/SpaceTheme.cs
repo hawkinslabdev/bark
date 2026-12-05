@@ -11,7 +11,9 @@ public sealed class SpaceTheme : IBarkTheme
     {
         Neutral = new(278, 0.026),
         DarkNeutral = new(275, 0.035),
+        LightNeutral = new(282, 0.03),
         Accent = new(275, 0.15),
+        LightGround = 0.976,
         DarkGround = 0.13,
         LightAccentTone = 0.45,
         DarkAccentTone = 0.74

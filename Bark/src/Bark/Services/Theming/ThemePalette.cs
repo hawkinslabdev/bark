@@ -6,6 +6,8 @@ public sealed record ThemePalette
 {
     public required Tint Neutral { get; init; }
 
+    public Tint? LightNeutral { get; init; }
+
     public Tint? DarkNeutral { get; init; }
 
     public required Tint Accent { get; init; }
@@ -38,7 +40,7 @@ public sealed record ThemePalette
 
     private Dictionary<string, string> Build(bool dark)
     {
-        var n = dark ? DarkNeutral ?? Neutral : Neutral;
+        var n = (dark ? DarkNeutral : LightNeutral) ?? Neutral;
         var ground = dark ? DarkGround : LightGround;
         var step = dark ? 1.0 : -1.0;
 
@@ -46,10 +48,10 @@ public sealed record ThemePalette
             Oklch.Of(ground + (step * offset), chroma, hue).ClampToSrgb();
 
         var bg = Surface(0, n.Chroma, n.Hue);
-        var sidebar = Surface(0.022, n.Chroma * 1.15, n.Hue);
-        var code = Surface(0.016, n.Chroma * 1.1, n.Hue);
-        var accentLight = Surface(dark ? 0.065 : 0.06, Math.Min(Accent.Chroma * (dark ? 0.3 : 0.4), dark ? 0.045 : 0.06), Accent.Hue);
-        var border = Solve(ground + (step * (dark ? 0.1 : 0.085)), n.Chroma * 1.4, n.Hue, 1.25, [bg], dark);
+        var sidebar = Surface(dark ? 0.022 : 0.026, n.Chroma * (dark ? 1.15 : 1.6), n.Hue);
+        var code = Surface(dark ? 0.016 : 0.02, n.Chroma * (dark ? 1.1 : 1.45), n.Hue);
+        var accentLight = Surface(dark ? 0.065 : 0.07, Math.Min(Accent.Chroma * (dark ? 0.3 : 0.5), dark ? 0.045 : 0.075), Accent.Hue);
+        var border = Solve(ground + (step * (dark ? 0.1 : 0.085)), n.Chroma * (dark ? 1.4 : 2), n.Hue, 1.25, [bg], dark);
         var selection = Surface(dark ? 0.2 : 0.11, Accent.Chroma * 0.45, Accent.Hue);
 
         Oklch[] surfaces = [bg, sidebar, code, accentLight];

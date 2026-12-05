@@ -12,7 +12,9 @@ public sealed class LaserwaveTheme : IBarkTheme
     {
         Neutral = new(310, 0.026),
         DarkNeutral = new(305, 0.035),
+        LightNeutral = new(318, 0.03),
         Accent = new(350, 0.2),
+        LightGround = 0.977,
         AccentAlt = new(205, 0.13),
         DarkGround = 0.24,
         DarkAccentTone = 0.72

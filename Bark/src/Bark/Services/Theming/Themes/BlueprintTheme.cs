@@ -12,7 +12,8 @@ public sealed class BlueprintTheme : IBarkTheme
         Neutral = new(250, 0.022),
         DarkNeutral = new(258, 0.075),
         Accent = new(245, 0.17),
-        LightGround = 0.985,
+        LightNeutral = new(250, 0.035),
+        LightGround = 0.972,
         DarkGround = 0.27,
         LightAccentTone = 0.48,
         DarkAccentTone = 0.86
