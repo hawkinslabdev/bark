@@ -223,6 +223,7 @@ public sealed class MidnightTheme : IBarkTheme
 | Seed | Default | Effect |
 |---|---|---|
 | `Neutral` | required | Hue and chroma of grounds, borders and text. `0.005` is near-grey, `0.03` a visible tint. |
+| `LightNeutral` | `Neutral` | Separate light-mode neutral. Blue and violet hues have low maximum chroma near white: pair a higher chroma with a lower `LightGround`. |
 | `DarkNeutral` | `Neutral` | Separate dark-mode neutral, e.g. `solarized`'s cream-to-teal swap. |
 | `Accent` | required | Accent hue and chroma. Also tints `--accent-light` and `--selection`. |
 | `AccentAlt` | none | Second hue, emitted as `--accent-alt`. |
