@@ -53,6 +53,7 @@ public static partial class LayoutProvider
         ThemeMode themeMode = ThemeMode.Auto,
         Localization? localization = null,
         string? localeSwitcherHtml = null,
+        string? drawerLocaleHtml = null,
         string? versionSwitcherHtml = null,
         bool isRootLocale = true,
         string localePrefix = "")
@@ -79,14 +80,17 @@ public static partial class LayoutProvider
             : hasLeftNav ? "layout" : "layout no-left-sidebar";
         if (isApiPage)
             layoutClass += " bark-api-layout";
-        var mobileSocialHtml = socialLinksHtml?.Split("<a ").Length > 2
-            ? $@"<div class=""sidebar-social-links"">{socialLinksHtml}</div>"
+        var drawerLinkCount = (socialLinksHtml?.Split("<a ").Length ?? 1) - 1
+            + (string.IsNullOrWhiteSpace(repoWidgetHtml) ? 0 : 1);
+        var mobileSocialHtml = drawerLinkCount > 0
+            ? $@"<div class=""sidebar-social-links{(drawerLinkCount <= 2 ? " sidebar-social-links--labelled" : "")}"">{socialLinksHtml}{repoWidgetHtml}</div>"
             : "";
         // Home declares "no sidebar"; the mobile drawer must honour that too, so it carries top-nav sections only.
         var drawerNavigationHtml = isHomePage ? "" : navigationHtml;
         var drawerHasContent = !string.IsNullOrWhiteSpace(drawerNavigationHtml)
             || !string.IsNullOrWhiteSpace(mobileTopNavHtml)
             || !string.IsNullOrWhiteSpace(mobileSocialHtml);
+        var drawerLocaleBlock = drawerHasContent ? drawerLocaleHtml ?? "" : "";
         var menuToggleHtml = drawerHasContent
             ? $@"<button type=""button"" class=""menu-toggle icon-btn"" id=""menu-toggle""
                     aria-expanded=""false"" aria-controls=""sidebar-left"" aria-label=""{HtmlEncode(l.NavToggle)}"">
@@ -107,6 +111,7 @@ public static partial class LayoutProvider
             {mobileTopNavHtml}
             {drawerNavigationHtml}
             {mobileSocialHtml}
+            {drawerLocaleBlock}
         </aside>
         <script{nonceAttr}>(function(){{var s=document.getElementById('sidebar-left');var v=Number(window.barkState?.read('sidebar-scroll'));if(Number.isFinite(v)&&v>0)s.scrollTop=v;var a=s.querySelector('.nav-item.active, .sidebar-link.is-active');if(a){{var i=a.getBoundingClientRect(),r=s.getBoundingClientRect();if(i.top<r.top||i.bottom>r.bottom)s.scrollTop+=(i.top-r.top)-(s.clientHeight-i.height)/2;}}}})();</script>";
         var breadcrumbAndTocHtml = isHomePage ? "" : $@"

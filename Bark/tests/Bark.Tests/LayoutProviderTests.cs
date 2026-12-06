@@ -66,16 +66,41 @@ public sealed class LayoutProviderTests
     }
 
     [Theory]
-    [InlineData(1, false)]
+    [InlineData(1, true)]
     [InlineData(2, true)]
-    public void GetLayout_SocialLinks_InTopbar_DrawerCopyOnlyForSeveral(int count, bool inDrawer)
+    [InlineData(3, false)]
+    public void GetLayout_SocialLinks_CopiedToDrawer_LabelledWhenFew(int count, bool labelled)
     {
         var links = "<div class=\"social-links\">" + string.Concat(Enumerable.Repeat("<a href=\"#\" class=\"icon-btn\">x</a>", count)) + "</div>";
         var html = LayoutProvider.GetLayout("Title", "<p>x</p>", "<nav></nav>", null, "", "", null, socialLinksHtml: links);
 
         var topbar = html[html.IndexOf("class=\"topbar-right\"", StringComparison.Ordinal)..];
         Assert.Contains("social-links", topbar);
-        Assert.Equal(inDrawer, html.Contains("sidebar-social-links", StringComparison.Ordinal));
+        Assert.Contains("sidebar-social-links", html);
+        Assert.Equal(labelled, html.Contains("sidebar-social-links--labelled", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void GetLayout_RepoWidget_CountsTowardDrawerLinks()
+    {
+        var links = "<div class=\"social-links\"><a href=\"#\" class=\"icon-btn\">x</a><a href=\"#\" class=\"icon-btn\">y</a></div>";
+        var html = LayoutProvider.GetLayout("Title", "<p>x</p>", "<nav></nav>", null, "", "", null,
+            socialLinksHtml: links, repoWidgetHtml: "<a href=\"#\" class=\"repo-widget\">r</a>");
+
+        var drawer = html[html.IndexOf("class=\"sidebar-social-links", StringComparison.Ordinal)..];
+        Assert.Contains("repo-widget", drawer);
+        Assert.DoesNotContain("sidebar-social-links--labelled", html);
+    }
+
+    [Theory]
+    [InlineData("<nav></nav>", true)]
+    [InlineData("", false)]
+    public void GetLayout_DrawerLocales_OnlyWhenDrawerHasOtherContent(string navigationHtml, bool expected)
+    {
+        var html = LayoutProvider.GetLayout("Title", "<p>x</p>", navigationHtml, null, "", "", null,
+            drawerLocaleHtml: "<nav class=\"sidebar-locales\"></nav>");
+
+        Assert.Equal(expected, html.Contains("<nav class=\"sidebar-locales\">", StringComparison.Ordinal));
     }
 
     [Fact]

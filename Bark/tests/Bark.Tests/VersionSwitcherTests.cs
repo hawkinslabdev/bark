@@ -148,7 +148,7 @@ public sealed class VersionedDeployTests : IClassFixture<VersionedWebApplication
     [Fact]
     public async Task StaticFiles_AreServedUnderTheBasePath()
     {
-        var response = await _factory.CreateClient().GetAsync("/v1/brand-image.svg");
+        var response = await _factory.CreateClient().GetAsync("/v1/bark.svg");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }

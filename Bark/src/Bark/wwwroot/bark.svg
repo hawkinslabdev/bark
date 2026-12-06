@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bark-fill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f8a55"/>
+      <stop offset="1" stop-color="#134e2c"/>
+    </linearGradient>
+    <mask id="bark-trend">
+      <rect width="64" height="64" fill="#fff"/>
+      <path d="M4 46 21 33 29 39 54 14" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <path mask="url(#bark-trend)" fill="url(#bark-fill)" fill-rule="evenodd" d="M18.5 4H34.5A13 13 0 0 1 34.5 30H36.5A15 15 0 0 1 36.5 60H18.5A6 6 0 0 1 12.5 54V10A6 6 0 0 1 18.5 4ZM26.5 13H30.5A4.5 4.5 0 0 1 30.5 22H26.5A4.5 4.5 0 0 1 26.5 13ZM27.5 40H32.5A5.5 5.5 0 0 1 32.5 51H27.5A5.5 5.5 0 0 1 27.5 40Z"/>
+</svg>

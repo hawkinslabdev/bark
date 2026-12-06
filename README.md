@@ -1,4 +1,4 @@
-# 🌳 Bark
+# <img src="Bark/src/Bark/wwwroot/bark.svg" width="28" height="28" alt=""> Bark
 
 [![License](https://img.shields.io/badge/license-EUPL%201.2-blue)]( LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/hawkinslabdev/bark)](https://github.com/hawkinslabdev/bark/commits/main)

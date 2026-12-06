@@ -159,7 +159,7 @@ A `TopNavItem` is a link (`text`, `link`) or a dropdown (`text`, `items`), never
   "description": "A fast, lightweight Markdown documentation server built on .NET.",
   "lang": "en",
   "brand": "Bark",
-  "brandImage": "/brand-image.svg",
+  "brandImage": "/bark.svg",
   "footer": "Built with Bark · [EUPL-1.2](LICENSE)",
   "favicon": "🌳",
   "lastUpdated": true,

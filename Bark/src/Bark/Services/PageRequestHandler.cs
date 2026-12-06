@@ -345,6 +345,8 @@ public sealed class PageRequestHandler
 
         var localeSwitcherHtml = LocaleSwitcherRenderer.Build(
             config, route.Code, route.ContentPath, basePath, l);
+        var drawerLocaleHtml = LocaleSwitcherRenderer.BuildDrawer(
+            config, route.Code, route.ContentPath, basePath, l);
 
         var versionSwitcherHtml = VersionSwitcherRenderer.Build(config, route.Code, route.ContentPath, basePath, l, _docs.PathResolves);
         var versionNoticeHtml = isHomePage ? string.Empty : VersionSwitcherRenderer.Notice(config, route.Code, route.ContentPath, basePath, l, _docs.PathResolves);
@@ -396,6 +398,7 @@ public sealed class PageRequestHandler
             themeMode: themeMode,
             localization: l,
             localeSwitcherHtml: localeSwitcherHtml,
+            drawerLocaleHtml: drawerLocaleHtml,
             versionSwitcherHtml: versionSwitcherHtml,
             isRootLocale: route.Prefix.Length == 0,
             localePrefix: route.Prefix

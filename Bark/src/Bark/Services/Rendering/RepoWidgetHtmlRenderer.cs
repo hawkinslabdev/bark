@@ -25,6 +25,7 @@ public static class RepoWidgetHtmlRenderer
         var label = string.Format(CultureInfo.InvariantCulture, localization.RepoWidgetAria, repoPath);
 
         return $"<a href=\"{LayoutProvider.HtmlEncode(repoUrl)}\" class=\"repo-widget\" " +
-            $"target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"{LayoutProvider.HtmlEncode(label)}\"{titleAttr}>{icon}</a>";
+            $"target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"{LayoutProvider.HtmlEncode(label)}\"{titleAttr}>{icon}" +
+            $"<span class=\"social-label\" aria-hidden=\"true\">{LayoutProvider.HtmlEncode(repoPath)}</span></a>";
     }
 }

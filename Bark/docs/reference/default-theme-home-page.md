@@ -17,7 +17,7 @@ hero:
   name: Bark
   text: Markdown in, docs site out.
   tagline: Drop .md files in a folder. Get a searchable, navigable docs site.
-  image: /brand-image.svg
+  image: /bark.svg
   actions:
     - theme: brand
       text: Get Started
@@ -128,7 +128,7 @@ hero:
   name: Bark
   text: Serve beautiful docs straight from your Markdown
   tagline: A folder of Markdown files in, a searchable documentation site out.
-  image: /brand-image.svg
+  image: /bark.svg
   actions:
     - theme: brand
       text: Get started

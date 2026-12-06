@@ -737,7 +737,49 @@ public sealed partial class DocumentationService : IHostedService, IDisposable, 
             }
         }
 
+        if (crumbs.Count > 1)
+        {
+            var configPath = LocaleRouting.Delocalize(localePrefix, path);
+            var entries = LocaleRouting.SidebarFor(snapshot.Config, localePrefix) is { Count: > 0 } sidebars
+                && SidebarResolver.Resolve(sidebars, configPath) is { } matched
+                    ? matched
+                    : snapshot.Config?.Nav;
+            var groups = new List<string>();
+            if (entries is not null && FindNavGroups(entries, configPath, groups))
+            {
+                var groupCrumbs = groups
+                    .Select(group => table.Label(group) ?? group)
+                    .Where(label => !crumbs.Exists(c => c.Title.Equals(label, StringComparison.OrdinalIgnoreCase)))
+                    .Select(label => new BreadcrumbItem(label, null));
+                crumbs.InsertRange(crumbs.Count - 1, groupCrumbs);
+            }
+        }
+
         return Task.FromResult<IReadOnlyList<BreadcrumbItem>>(crumbs);
+    }
+
+    private static bool FindNavGroups(List<NavEntry> entries, string path, List<string> groups)
+    {
+        foreach (var entry in entries)
+        {
+            if (entry.Items is { Count: > 0 } items)
+            {
+                var titled = !string.IsNullOrWhiteSpace(entry.Title);
+                if (titled)
+                    groups.Add(entry.Title);
+                if (FindNavGroups(items, path, groups))
+                    return true;
+                if (titled)
+                    groups.RemoveAt(groups.Count - 1);
+            }
+            else if (entry.Path is { } entryPath
+                && entryPath.Trim('/').Equals(path, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static Dictionary<string, string> BuildNavTitleLookup(Config? config)

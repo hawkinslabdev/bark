@@ -53,7 +53,20 @@ public static partial class LayoutProvider
             z-index: 1101;
             transform: scaleX(0);
             transform-origin: left;
-            transition: transform 0.15s ease;
+        }}
+        @supports (animation-timeline: scroll()) {{
+            @keyframes bark-scroll-progress {{
+                to {{ transform: scaleX(1); }}
+            }}
+            #scroll-indicator {{
+                animation: bark-scroll-progress auto linear both;
+                animation-timeline: scroll(root block);
+            }}
+        }}
+        @media (prefers-reduced-motion: no-preference) {{
+            @view-transition {{
+                navigation: auto;
+            }}
         }}
         :focus-visible {{
             outline: 2px solid var(--accent);
@@ -93,6 +106,7 @@ public static partial class LayoutProvider
         :root {{
             --topbar-height: 57px;
             --bark-frame-max: 1600px;
+            --bark-home-max: 72rem;
             --bark-frame-gutter: 1.5rem;
             --bark-measure: 100ch;
             --drawer-top: var(--topbar-height);
@@ -792,7 +806,7 @@ public static partial class LayoutProvider
             display: flex;
             flex-direction: column;
             width: 100%;
-            max-width: 72rem;
+            max-width: var(--bark-home-max);
         }}
         .bark-home-content .content-footer {{
             margin-top: auto;
@@ -2556,22 +2570,27 @@ public static partial class LayoutProvider
             gap: 0.5rem 1.25rem;
         }}
         .sidebar-social-links {{
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.25rem;
             margin-top: 2rem;
             padding-left: 0.625rem;
         }}
         .sidebar-social-links .social-links {{
-            flex-wrap: wrap;
+            display: contents;
         }}
-        .social-label {{
+        .social-label, .sidebar-locales {{
             display: none;
         }}
-        .sidebar-social-links .social-links:not(:has(> :nth-child(3))) .icon-btn {{
+        .sidebar-social-links--labelled .icon-btn,
+        .sidebar-social-links--labelled .repo-widget {{
             width: auto;
             gap: 0.5rem;
             padding: 0 0.5rem;
             font-size: 0.875rem;
         }}
-        .sidebar-social-links .social-links:not(:has(> :nth-child(3))) .social-label {{
+        .sidebar-social-links--labelled .social-label {{
             display: inline;
         }}
         .site-footer {{
@@ -2579,6 +2598,8 @@ public static partial class LayoutProvider
         }}
         .bark-home-layout .site-footer {{
             width: 100%;
+            max-width: var(--bark-home-max);
+            margin: 0 auto;
             padding: 0 0 1.25rem;
         }}
         .footer-bar {{
@@ -2642,6 +2663,24 @@ public static partial class LayoutProvider
             .icon-btn, .repo-widget {{
                 width: 44px;
                 height: 44px;
+            }}
+            .topbar .icon-btn, .topbar .repo-widget {{
+                position: relative;
+                width: 36px;
+                height: 36px;
+            }}
+            .topbar .version-toggle {{
+                position: relative;
+            }}
+            .topbar .icon-btn::after,
+            .topbar .repo-widget::after,
+            .topbar .version-toggle::after {{
+                content: """";
+                position: absolute;
+                inset: -4px;
+            }}
+            .topbar .version-toggle::after {{
+                inset: -6px -4px;
             }}
             .nav-item a, .toc-item a {{
                 min-height: 44px;
@@ -2771,7 +2810,8 @@ public static partial class LayoutProvider
                 padding-bottom: 1.25rem;
                 border-bottom: 1px solid var(--border);
             }}
-            .topbar-right .social-links:has(> :nth-child(2)) {{
+            .topbar-right .social-links,
+            .topbar-right .repo-widget {{
                 display: none;
             }}
             .mobile-top-nav:last-child,
@@ -2872,17 +2912,40 @@ public static partial class LayoutProvider
             .topbar-left {{
                 gap: 0.5rem;
             }}
-            .topbar-right {{
-                gap: 0;
-            }}
             .brand a {{
                 white-space: nowrap;
             }}
             .version-toggle {{
                 font-size: 0.8rem;
             }}
-            .topbar-right .icon-btn, .topbar-right .repo-widget {{
-                width: 32px;
+            html:has(.sidebar-locales) .topbar-right .locale-switcher {{
+                display: none;
+            }}
+            .sidebar-locales {{
+                display: flex;
+                flex-direction: column;
+                margin-top: 1.25rem;
+                padding-top: 1.25rem;
+                border-top: 1px solid var(--border);
+            }}
+            .sidebar-locale-link {{
+                display: flex;
+                align-items: center;
+                min-height: 44px;
+                padding: 0 1rem;
+                border-radius: 6px;
+                font-size: 0.875rem;
+                color: var(--text-muted);
+                text-decoration: none;
+                transition: background-color 0.15s ease, color 0.15s ease;
+            }}
+            .sidebar-locale-link:hover {{
+                background-color: var(--nav-hover-bg);
+                color: var(--text-color);
+            }}
+            .sidebar-locale-link[aria-current] {{
+                color: var(--accent);
+                background-color: var(--nav-active-bg);
             }}
         }}
         @media (max-width: 768px) {{
@@ -2905,6 +2968,9 @@ public static partial class LayoutProvider
                 animation-iteration-count: 1 !important;
                 transition-duration: 0.01ms !important;
                 scroll-behavior: auto !important;
+            }}
+            #scroll-indicator {{
+                animation-duration: auto !important;
             }}
         }}
 {themeComponentCss}

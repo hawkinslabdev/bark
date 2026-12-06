@@ -6,7 +6,7 @@ hero:
   name: Documentation, served
   text: Markdown in, docs site out.
   tagline: Point Bark at a folder of Markdown files and it serves the whole site. There is no build step.
-  image: /brand-image.svg
+  image: /bark.svg
   actions:
     - theme: brand
       text: Get Started

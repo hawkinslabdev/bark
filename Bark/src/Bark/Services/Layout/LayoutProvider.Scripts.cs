@@ -134,15 +134,12 @@ public static partial class LayoutProvider
 
             }}
 
-            function updateScrollProgress() {{
-                if (!scrollIndicator) return;
-                var winScroll = document.documentElement.scrollTop || document.body.scrollTop;
-                var height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-                var scrolled = height > 0 ? (winScroll / height) * 100 : 0;
-                scrollIndicator.style.transform = 'scaleX(' + (scrolled / 100) + ')';
+            if (scrollIndicator && !CSS.supports('animation-timeline', 'scroll()')) {{
+                window.addEventListener('scroll', function() {{
+                    var height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    scrollIndicator.style.transform = 'scaleX(' + (height > 0 ? window.scrollY / height : 0) + ')';
+                }}, {{ passive: true }});
             }}
-
-            window.addEventListener('scroll', updateScrollProgress);
 
             function updateTocIndicator() {{
                 if (!tocIndicator || !tocListWrapper) return;
@@ -158,7 +155,10 @@ public static partial class LayoutProvider
             }}
 
             // toc-item markup renders twice (tablet dropdown + desktop sidebar), so activation is keyed by heading id.
+            var activeTocId = null;
             function setActiveTocId(id) {{
+                if (id === activeTocId) return;
+                activeTocId = id;
                 tocItems.forEach(function(item) {{
                     var link = item.querySelector('a');
                     var matches = link && link.getAttribute('href') === '#' + id;

@@ -168,6 +168,33 @@ public sealed class DocumentationServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task GetBreadcrumbsAsync_SidebarGroup_InsertedBeforePage()
+    {
+        await CreateTestFiles();
+        await File.WriteAllTextAsync(Path.Combine(_tempDir, "config.json"),
+            """{"sidebar":{"/":[{"title":"Introduction","items":[{"title":"Install","path":"/getting-started/installation"}]}]}}""");
+        await _service.StartAsync(CancellationToken.None);
+
+        var crumbs = await _service.GetBreadcrumbsAsync("getting-started/installation");
+
+        Assert.Equal(["Home", "Getting started", "Introduction", "Installation"], crumbs.Select(c => c.Title));
+        Assert.Null(crumbs[2].Path);
+    }
+
+    [Fact]
+    public async Task GetBreadcrumbsAsync_SidebarGroupMatchingFolder_NotDuplicated()
+    {
+        await CreateTestFiles();
+        await File.WriteAllTextAsync(Path.Combine(_tempDir, "config.json"),
+            """{"sidebar":{"/":[{"title":"Getting started","items":[{"title":"Install","path":"getting-started/installation"}]}]}}""");
+        await _service.StartAsync(CancellationToken.None);
+
+        var crumbs = await _service.GetBreadcrumbsAsync("getting-started/installation");
+
+        Assert.Equal(["Home", "Getting started", "Installation"], crumbs.Select(c => c.Title));
+    }
+
+    [Fact]
     public async Task Search_ReturnsResults_AfterBuild()
     {
         await CreateTestFiles();

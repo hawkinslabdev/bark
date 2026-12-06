@@ -133,4 +133,22 @@ public sealed class LocaleRoutingTests
         Assert.Contains("href=\"/\"", html);
         Assert.Contains("href=\"/nl/\"", html);
     }
+
+    [Fact]
+    public void DrawerSwitcherLinksEveryLocaleWithoutMenuIds()
+    {
+        var html = LocaleSwitcherRenderer.BuildDrawer(ConfigWith("nl"), "nl", "nl/guide/install", "", Localization.Default);
+
+        Assert.StartsWith("<nav class=\"sidebar-locales\"", html);
+        Assert.Contains("href=\"/guide/install/\"", html);
+        Assert.Contains("href=\"/nl/guide/install/\" aria-current=\"true\"", html);
+        Assert.DoesNotContain("id=", html);
+        Assert.DoesNotContain("menuitem", html);
+    }
+
+    [Fact]
+    public void DrawerSwitcherIsEmptyWhenOnlyOneLocaleExists()
+    {
+        Assert.Equal(string.Empty, LocaleSwitcherRenderer.BuildDrawer(new Config(), "en", "guide/install", "", Localization.Default));
+    }
 }

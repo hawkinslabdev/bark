@@ -6,7 +6,7 @@ hero:
   name: Direct documentatie
   text: Documentatie in een handomdraai
   tagline: Geef Bark een map met Markdown-bestanden en je complete site staat direct online. Geen buildstap nodig.
-  image: /brand-image.svg
+  image: /bark.svg
   actions:
     - theme: brand
       text: Aan de slag

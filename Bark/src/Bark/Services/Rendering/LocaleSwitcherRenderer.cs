@@ -18,18 +18,12 @@ public static class LocaleSwitcherRenderer
         string basePath,
         Localization localization)
     {
-        var rootCode = LocaleRouting.RootCode(config);
-        var codes = new List<string> { rootCode };
-        codes.AddRange(LocaleRouting.LocaleCodes(config).Where(code => code != rootCode));
-        if (codes.Count < 2)
+        var options = Options(config, currentCode, currentPath, basePath);
+        if (options.Count < 2)
             return string.Empty;
 
-        var currentPrefix = currentCode == rootCode ? string.Empty : currentCode;
-        var currentLocale = LocaleRouting.LocalePartOf(config, currentPrefix) is { Length: > 0 } locale ? locale : rootCode;
-        var version = LocaleRouting.VersionPartOf(config, currentPrefix);
-        var rootPath = LocaleRouting.Delocalize(currentPrefix, currentPath);
-
-        var toggleLabel = LayoutProvider.HtmlEncode($"{localization.LocaleSwitcher} ({LocaleRouting.LabelOf(config, currentLocale)})");
+        var currentLabel = (options.Find(option => option.IsCurrent) ?? options[0]).Label;
+        var toggleLabel = LayoutProvider.HtmlEncode($"{localization.LocaleSwitcher} ({currentLabel})");
         var html = new StringBuilder();
         html.Append("<div class=\"locale-switcher\">")
             .Append("<button type=\"button\" class=\"locale-toggle icon-btn\" id=\"locale-toggle\" aria-haspopup=\"menu\" aria-controls=\"locale-dropdown\" aria-expanded=\"false\" aria-label=\"")
@@ -39,25 +33,78 @@ public static class LocaleSwitcherRenderer
             .Append("</button>")
             .Append("<div class=\"locale-dropdown\" id=\"locale-dropdown\" hidden role=\"menu\" aria-labelledby=\"locale-toggle\">");
 
-        foreach (var code in codes)
+        foreach (var option in options)
+        {
+            html.Append("<a class=\"locale-option")
+                .Append(option.IsCurrent ? " locale-option--current\"" : "\"")
+                .Append(" role=\"menuitem\"");
+            AppendLinkAttributes(html, option);
+        }
+
+        return html.Append("</div></div>").ToString();
+    }
+
+    public static string BuildDrawer(
+        Config? config,
+        string currentCode,
+        string currentPath,
+        string basePath,
+        Localization localization)
+    {
+        var options = Options(config, currentCode, currentPath, basePath);
+        if (options.Count < 2)
+            return string.Empty;
+
+        var html = new StringBuilder();
+        html.Append("<nav class=\"sidebar-locales\" aria-label=\"")
+            .Append(LayoutProvider.HtmlEncode(localization.LocaleSwitcher)).Append("\">");
+
+        foreach (var option in options)
+        {
+            html.Append("<a class=\"sidebar-locale-link\"");
+            AppendLinkAttributes(html, option);
+        }
+
+        return html.Append("</nav>").ToString();
+    }
+
+    private static void AppendLinkAttributes(StringBuilder html, LocaleOption option)
+    {
+        html.Append(" hreflang=\"").Append(LayoutProvider.HtmlEncode(option.Lang))
+            .Append("\" href=\"").Append(LayoutProvider.HtmlEncode(option.Href)).Append('"');
+
+        if (option.IsCurrent)
+            html.Append(" aria-current=\"true\"");
+
+        html.Append('>').Append(LayoutProvider.HtmlEncode(option.Label)).Append("</a>");
+    }
+
+    private static List<LocaleOption> Options(Config? config, string currentCode, string currentPath, string basePath)
+    {
+        var rootCode = LocaleRouting.RootCode(config);
+        var codes = new List<string> { rootCode };
+        codes.AddRange(LocaleRouting.LocaleCodes(config).Where(code => code != rootCode));
+        if (codes.Count < 2)
+            return [];
+
+        var currentPrefix = currentCode == rootCode ? string.Empty : currentCode;
+        var currentLocale = LocaleRouting.LocalePartOf(config, currentPrefix) is { Length: > 0 } locale ? locale : rootCode;
+        var version = LocaleRouting.VersionPartOf(config, currentPrefix);
+        var rootPath = LocaleRouting.Delocalize(currentPrefix, currentPath);
+
+        return codes.Select(code =>
         {
             var prefix = LocaleRouting.TreeOf(code == rootCode ? string.Empty : code, version);
             var target = LocaleRouting.Localize(prefix, rootPath);
             if (target.Equals("index", StringComparison.OrdinalIgnoreCase))
                 target = string.Empty;
-            var isCurrent = code == currentLocale;
-
-            html.Append("<a class=\"locale-option")
-                .Append(isCurrent ? " locale-option--current\"" : "\"")
-                .Append(" role=\"menuitem\" hreflang=\"").Append(LayoutProvider.HtmlEncode(LocaleRouting.LangOf(config, code)))
-                .Append("\" href=\"").Append(LayoutProvider.HtmlEncode(UrlPaths.Href(basePath, target))).Append('"');
-
-            if (isCurrent)
-                html.Append(" aria-current=\"true\"");
-
-            html.Append('>').Append(LayoutProvider.HtmlEncode(LocaleRouting.LabelOf(config, code))).Append("</a>");
-        }
-
-        return html.Append("</div></div>").ToString();
+            return new LocaleOption(
+                LocaleRouting.LabelOf(config, code),
+                LocaleRouting.LangOf(config, code),
+                UrlPaths.Href(basePath, target),
+                code == currentLocale);
+        }).ToList();
     }
+
+    private sealed record LocaleOption(string Label, string Lang, string Href, bool IsCurrent);
 }

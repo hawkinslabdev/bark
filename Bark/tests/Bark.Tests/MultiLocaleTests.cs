@@ -198,7 +198,7 @@ public sealed class MultiLocaleTests : IClassFixture<MultiLocaleWebApplicationFa
     {
         var html = await _factory.CreateClient().GetStringAsync("/guide/install");
         var start = html.IndexOf("class=\"sidebar-left\"", StringComparison.Ordinal);
-        var sidebar = html[start..html.IndexOf("</aside>", start, StringComparison.Ordinal)];
+        var sidebar = SidebarNavigation(html, start);
 
         Assert.DoesNotContain("/nl/", sidebar);
     }
@@ -242,7 +242,7 @@ public sealed class MultiLocaleTests : IClassFixture<MultiLocaleWebApplicationFa
     {
         var html = await _factory.CreateClient().GetStringAsync("/nl/guide/install");
         var start = html.IndexOf("class=\"sidebar-left\"", StringComparison.Ordinal);
-        var sidebar = html[start..html.IndexOf("</aside>", start, StringComparison.Ordinal)];
+        var sidebar = SidebarNavigation(html, start);
 
         Assert.Contains("href=\"/nl/guide/install/\"", sidebar);
         Assert.Contains("href=\"/nl/guide/deploy/\"", sidebar);
@@ -278,7 +278,7 @@ public sealed class MultiLocaleTests : IClassFixture<MultiLocaleWebApplicationFa
     {
         var html = await _factory.CreateClient().GetStringAsync("/guide/install");
         var start = html.IndexOf("class=\"sidebar-left\"", StringComparison.Ordinal);
-        var sidebar = html[start..html.IndexOf("</aside>", start, StringComparison.Ordinal)];
+        var sidebar = SidebarNavigation(html, start);
 
         Assert.Contains("href=\"/guide/deploy/\"", sidebar);
         Assert.DoesNotContain("href=\"/nl/", sidebar);
@@ -289,7 +289,7 @@ public sealed class MultiLocaleTests : IClassFixture<MultiLocaleWebApplicationFa
     {
         var html = await _factory.CreateClient().GetStringAsync("/nl/guide/install");
         var start = html.IndexOf("class=\"sidebar-left\"", StringComparison.Ordinal);
-        var sidebar = html[start..html.IndexOf("</aside>", start, StringComparison.Ordinal)];
+        var sidebar = SidebarNavigation(html, start);
 
         Assert.Contains("Handleiding", sidebar);
         Assert.Contains("Installeren", sidebar);
@@ -323,7 +323,7 @@ public sealed class MultiLocaleTests : IClassFixture<MultiLocaleWebApplicationFa
     {
         var html = await _factory.CreateClient().GetStringAsync("/guide/install");
         var start = html.IndexOf("class=\"sidebar-left\"", StringComparison.Ordinal);
-        var sidebar = html[start..html.IndexOf("</aside>", start, StringComparison.Ordinal)];
+        var sidebar = SidebarNavigation(html, start);
 
         Assert.Contains(">Deploy<", sidebar);
         Assert.Contains("Written in English.", html);
@@ -427,6 +427,13 @@ public sealed class MultiLocaleTests : IClassFixture<MultiLocaleWebApplicationFa
 
         Assert.Contains("/guide/install/", text);
         Assert.DoesNotContain("/nl/", text);
+    }
+
+    private static string SidebarNavigation(string html, int start)
+    {
+        var end = html.IndexOf("</aside>", start, StringComparison.Ordinal);
+        var locales = html.IndexOf("<nav class=\"sidebar-locales\"", start, end - start, StringComparison.Ordinal);
+        return html[start..(locales < 0 ? end : locales)];
     }
 }
 

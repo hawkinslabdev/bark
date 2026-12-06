@@ -7,7 +7,7 @@ hero:
   name: Bark
   text: Serve beautiful docs straight from your Markdown
   tagline: A folder of Markdown files in, a searchable documentation site out.
-  image: /brand-image.svg
+  image: /bark.svg
   actions:
     - theme: brand
       text: Get started

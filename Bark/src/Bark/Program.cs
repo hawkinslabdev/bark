@@ -164,6 +164,12 @@ try
     app.UseSecurityHeaders(customCsp);
     app.UseResponseCompression();
 
+    void SetStaticCacheControl(Microsoft.AspNetCore.StaticFiles.StaticFileResponseContext ctx) =>
+        ctx.Context.Response.Headers.CacheControl =
+            !app.Environment.IsDevelopment() && ctx.Context.Request.Query.ContainsKey("v")
+                ? "public,max-age=31536000,immutable"
+                : "no-cache";
+
     var defaultWebRoot = Path.Combine(AppContext.BaseDirectory, "wwwroot-default");
     if (Directory.Exists(defaultWebRoot) && Directory.Exists(webRootPath))
     {
@@ -172,12 +178,13 @@ try
             FileProvider = new CompositeFileProvider(
                 new PhysicalFileProvider(webRootPath),
                 new PhysicalFileProvider(defaultWebRoot)
-            )
+            ),
+            OnPrepareResponse = SetStaticCacheControl
         });
     }
     else
     {
-        app.UseStaticFiles();
+        app.UseStaticFiles(new StaticFileOptions { OnPrepareResponse = SetStaticCacheControl });
     }
 
     // when theme/ lives in the git-synced repo rather than wwwroot, wwwroot's static file provider can't see it
@@ -199,10 +206,7 @@ try
             ServeUnknownFileTypes = false,
             OnPrepareResponse = ctx =>
             {
-                ctx.Context.Response.Headers.CacheControl =
-                    !app.Environment.IsDevelopment() && ctx.Context.Request.Query.ContainsKey("v")
-                        ? "public,max-age=31536000,immutable"
-                        : "no-cache";
+                SetStaticCacheControl(ctx);
 
                 // An .svg navigated to directly runs its own inline script in this origin; the page route's nonce swap doesn't reach static responses.
                 if (ctx.File.Name.EndsWith(".svg", StringComparison.OrdinalIgnoreCase))
