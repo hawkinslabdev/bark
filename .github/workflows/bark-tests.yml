@@ -28,4 +28,4 @@ jobs:
 
     - name: Run tests
       working-directory: Bark
-      run: dotnet test --logger "console;verbosity=normal"
+      run: dotnet test
