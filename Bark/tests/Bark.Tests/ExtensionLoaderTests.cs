@@ -110,6 +110,25 @@ public sealed class ExtensionLoaderTests : IDisposable
     }
 
     [Fact]
+    public void Umami_WithRecorder_LoadsTrackerAndRecorder()
+    {
+        var set = Load("""{"extensions":{"umami":{"enabled":true,"url":"https://umami.example.com","websiteId":"c37c5f51-90ad-49e8-90ac-ef5da75e6ab6","recorder":true}}}""");
+
+        var ext = Assert.Single(set.Active);
+        Assert.Equal(["https://umami.example.com/script.js", "https://umami.example.com/recorder.js"], ext.Scripts.Select(s => s.Src));
+        Assert.All(ext.Scripts, s => Assert.Contains(new KeyValuePair<string, string>("data-website-id", "c37c5f51-90ad-49e8-90ac-ef5da75e6ab6"), s.Attributes!));
+        Assert.Contains("https://umami.example.com", set.CspSources);
+    }
+
+    [Fact]
+    public void Umami_WithoutUuidWebsiteId_IsRejected()
+    {
+        var set = Load("""{"extensions":{"umami":{"enabled":true,"url":"https://umami.example.com","websiteId":"\" onload=\"x"}}}""");
+        Assert.True(set.IsEmpty);
+        Assert.Contains("umami", set.Rejected);
+    }
+
+    [Fact]
     public void InvalidUrl_IsRejectedAndNamed()
     {
         var set = Load("""{"extensions":{"medama":{"enabled":true,"url":"ftp://bad"}}}""");

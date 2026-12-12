@@ -24,6 +24,12 @@
       "enabled": false,
       "url": "https://liwan.example.com",
       "entity": "my-website"
+    },
+    "umami": {
+      "enabled": false,
+      "url": "https://umami.example.com",
+      "websiteId": "00000000-0000-0000-0000-000000000000",
+      "recorder": false
     }
   }
 }

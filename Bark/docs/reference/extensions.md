@@ -1,6 +1,6 @@
 ---
 title: Extensions
-description: Enabling privacy-friendly analytics like Matomo, Plausible, Medama, and GoatCounter through docs/extensions.json
+description: Enabling privacy-friendly analytics like Matomo, Plausible, Medama, GoatCounter, Liwan, and Umami through docs/extensions.json
 ---
 
 # Extensions
@@ -16,6 +16,7 @@ Extensions are built-in integrations configured in `extensions.json`. Bark injec
 | [Medama](#medama) | Analytics, self-hosted | `url` |
 | [GoatCounter](#goatcounter) | Analytics, hosted or self-hosted | `url` |
 | [Liwan](#liwan) | Analytics, self-hosted | `url`, `entity` |
+| [Umami](#umami) | Analytics, hosted or self-hosted | `url`, `websiteId` |
 
 ## How Extensions Work
 
@@ -154,9 +155,33 @@ Multiple extensions can run simultaneously.
 | `url` | Liwan base URL. |
 | `entity` | Liwan entity ID for this site. |
 
+### Umami
+
+[Umami](https://umami.is): cookieless analytics, hosted (Umami Cloud) or self-hosted.
+
+```json
+{
+  "extensions": {
+    "umami": {
+      "enabled": true,
+      "url": "https://cloud.umami.is",
+      "websiteId": "c37c5f51-90ad-49e8-90ac-ef5da75e6ab6",
+      "recorder": false
+    }
+  }
+}
+```
+
+| Field | Description |
+|---|---|
+| `enabled` | `true` activates the extension. |
+| `url` | Umami base URL. `https://cloud.umami.is` for Umami Cloud. |
+| `websiteId` | Website ID (UUID) from the website's settings in Umami. |
+| `recorder` | Also load `recorder.js` for session replays and heatmaps (Umami 3.1+). Runs alongside the tracker. Default: `false`. |
+
 ## A Complete Example
 
-Template with all five providers disabled:
+Template with all six providers disabled:
 
 ```json
 {
@@ -185,6 +210,12 @@ Template with all five providers disabled:
       "enabled": false,
       "url": "https://liwan.example.com",
       "entity": "my-website"
+    },
+    "umami": {
+      "enabled": false,
+      "url": "https://umami.example.com",
+      "websiteId": "00000000-0000-0000-0000-000000000000",
+      "recorder": false
     }
   }
 }

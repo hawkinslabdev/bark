@@ -14,6 +14,7 @@ public sealed class ExtensionsSection
     public MedamaOptions? Medama { get; set; }
     public GoatCounterOptions? GoatCounter { get; set; }
     public LiwanOptions? Liwan { get; set; }
+    public UmamiOptions? Umami { get; set; }
 }
 
 public sealed class MatomoOptions
@@ -53,4 +54,12 @@ public sealed class LiwanOptions
     public bool Enabled { get; set; }
     public string? Url { get; set; }
     public string? Entity { get; set; }
+}
+
+public sealed class UmamiOptions
+{
+    public bool Enabled { get; set; }
+    public string? Url { get; set; }
+    public string? WebsiteId { get; set; }
+    public bool Recorder { get; set; }
 }

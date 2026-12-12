@@ -39,6 +39,7 @@ public static partial class ExtensionLoader
         AddIfVerified(active, BuildMedama(section.Medama, rejects));
         AddIfVerified(active, BuildGoatCounter(section.GoatCounter, rejects));
         AddIfVerified(active, BuildLiwan(section.Liwan, rejects));
+        AddIfVerified(active, BuildUmami(section.Umami, rejects));
 
         return new ExtensionSet(active, rejects.Names);
     }
