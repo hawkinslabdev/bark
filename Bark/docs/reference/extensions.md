@@ -1,6 +1,6 @@
 ---
 title: Extensions
-description: Enabling privacy-friendly analytics like Matomo, Plausible, Medama, GoatCounter, Liwan, and Umami through docs/extensions.json
+description: Privacy-friendly analytics extensions (Matomo, Plausible, Medama, GoatCounter, Liwan, Umami) configured in docs/extensions.json
 ---
 
 # Extensions
@@ -176,8 +176,8 @@ Multiple extensions can run simultaneously.
 |---|---|
 | `enabled` | `true` activates the extension. |
 | `url` | Umami base URL. `https://cloud.umami.is` for Umami Cloud. |
-| `websiteId` | Website ID (UUID) from the website's settings in Umami. |
-| `recorder` | Also load `recorder.js` for session replays and heatmaps (Umami 3.1+). Runs alongside the tracker. Default: `false`. |
+| `websiteId` | Website ID (UUID), defined in the Umami website settings. |
+| `recorder` | `true` loads `recorder.js` for session replays and heatmaps (Umami 3.1+), in addition to `script.js`. Default: `false`. |
 
 ## A Complete Example
 

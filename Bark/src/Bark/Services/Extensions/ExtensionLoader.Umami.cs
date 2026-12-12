@@ -18,7 +18,7 @@ public static partial class ExtensionLoader
         KeyValuePair<string, string>[] attributes = [new("data-website-id", websiteId.ToString())];
         var tracker = new ExtensionScript(Src: $"{baseUrl}/script.js", Defer: true, Attributes: attributes);
 
-        // Recorder adds to tracker, never replaces.
+        // Recorder requires the tracker.
         ExtensionScript[] scripts = options.Recorder
             ? [tracker, new ExtensionScript(Src: $"{baseUrl}/recorder.js", Defer: true, Attributes: attributes)]
             : [tracker];
