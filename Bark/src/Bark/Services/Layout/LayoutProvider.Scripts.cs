@@ -168,7 +168,13 @@ public static partial class LayoutProvider
                 updateTocIndicator();
             }}
 
+            function isScrolledToBottom() {{
+                return window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+            }}
+
             var observer = new IntersectionObserver(function(entries) {{
+                // Observer would override bottom pick.
+                if (isScrolledToBottom()) return;
                 entries.forEach(function(entry) {{
                     if (entry.isIntersecting) {{
                         setActiveTocId(entry.target.getAttribute('id'));
@@ -188,8 +194,7 @@ public static partial class LayoutProvider
 
             // At page bottom the last heading can sit above the observer rootMargin, leaving the wrong item active.
             function checkScrolledToBottom() {{
-                var atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-                if (atBottom && headings.length > 0) {{
+                if (isScrolledToBottom() && headings.length > 0) {{
                     setActiveTocId(headings[headings.length - 1].getAttribute('id'));
                 }}
             }}
