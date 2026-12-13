@@ -1,2 +1,3 @@
 *.css linguist-vendored
 *.min.js linguist-vendored
+Bark/src/Bark/wwwroot/js/** linguist-vendored=false linguist-detectable=true
