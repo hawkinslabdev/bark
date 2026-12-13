@@ -387,8 +387,10 @@ public static partial class LayoutProvider
         return CollapseBlankLinesRegex(html[..start]) + html[start..end] + CollapseBlankLinesRegex(html[end..]);
     }
 
-    private static string CollapseBlankLinesRegex(string s) =>
-        System.Text.RegularExpressions.Regex.Replace(s, @"(\r?\n[ \t]*)+\r?\n", "\n");
+    private static readonly System.Text.RegularExpressions.Regex BlankLines =
+        new(@"(\r?\n[ \t]*)+\r?\n", System.Text.RegularExpressions.RegexOptions.NonBacktracking);
+
+    private static string CollapseBlankLinesRegex(string s) => BlankLines.Replace(s, "\n");
 
     internal sealed record GeneratedAsset(string Key, string Body, string Version);
 
