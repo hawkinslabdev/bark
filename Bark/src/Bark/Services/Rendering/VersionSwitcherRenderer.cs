@@ -120,7 +120,7 @@ public static class VersionSwitcherRenderer
             return null;
 
         // Browsers read "//host" and "/\host" as another origin
-        var rest = slash < 0 ? string.Empty : trimmed[(slash + 1)..].TrimStart('/', '\\');
+        var rest = slash < 0 ? string.Empty : trimmed[(slash + 1)..].TrimStart('/', '\\', '\t', '\n', '\r');
         return $"{basePath}/{rest}";
     }
 

@@ -63,6 +63,8 @@ public sealed class VersionSwitcherTests
     [InlineData("", "V2/guide/install", "/guide/install")]
     [InlineData("", "v2//evil.example", "/evil.example")]
     [InlineData("", "v2/\\evil.example", "/evil.example")]
+    [InlineData("", "v2/\t/evil.example", "/evil.example")]
+    [InlineData("", "v2/\n\\/evil.example", "/evil.example")]
     [InlineData("", "v1/guide", null)]
     [InlineData("", "guide/v2", null)]
     [InlineData("/v1", "v2/guide", null)]
