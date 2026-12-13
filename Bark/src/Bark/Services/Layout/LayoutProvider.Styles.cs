@@ -1853,6 +1853,44 @@ public static partial class LayoutProvider
             font-size: 0.875rem;
             color: var(--text-muted);
         }}
+        .content :is(img.left, p.left > img:only-child) {{
+            float: left;
+            width: min(45%, 20rem);
+            margin: 0.4rem 1.4rem 1rem 0;
+        }}
+        .content :is(img.right, p.right > img:only-child) {{
+            float: right;
+            width: min(45%, 20rem);
+            margin: 0.4rem 0 1rem 1.4rem;
+        }}
+        .content :is(h2, h3, h4, pre, table, .bark-gallery) {{
+            clear: both;
+        }}
+        .content .bark-gallery {{
+            display: flex;
+            gap: 0.75rem;
+            align-items: flex-start;
+            margin: 1.75rem 0;
+        }}
+        .content .bark-gallery > p {{
+            display: contents;
+        }}
+        .content .bark-gallery > p > img,
+        .content .bark-gallery > figure {{
+            flex: 1 1 0;
+            min-width: 0;
+            margin: 0;
+        }}
+        @media (max-width: 640px) {{
+            .content .bark-gallery {{
+                flex-direction: column;
+            }}
+            .content :is(img.left, img.right, p.left > img:only-child, p.right > img:only-child) {{
+                float: none;
+                width: auto;
+                margin: 1rem 0;
+            }}
+        }}
         .content kbd {{
             font-family: var(--font-mono);
             font-size: 0.8em;

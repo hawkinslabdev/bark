@@ -8,7 +8,7 @@ using Markdig.Syntax.Inlines;
 
 namespace Bark.Services.MarkdownExtensions;
 
-/// <summary>Renders <c>::: name</c> ... <c>:::</c> blocks: tip/info/warning/danger/details, code-group and cards.</summary>
+/// <summary>Renders <c>::: name</c> ... <c>:::</c> blocks: tip/info/warning/danger/details, code-group, cards and gallery.</summary>
 public sealed partial class ContainerRenderer : HtmlObjectRenderer<CustomContainer>
 {
     private static readonly Dictionary<string, string> DefaultTitles = new(StringComparer.OrdinalIgnoreCase)
@@ -44,6 +44,16 @@ public sealed partial class ContainerRenderer : HtmlObjectRenderer<CustomContain
         if (name == "cards")
         {
             WriteCards(renderer, obj);
+            return;
+        }
+
+        if (name == "gallery")
+        {
+            renderer.EnsureLine();
+            renderer.Write("<div class=\"bark-gallery\">");
+            renderer.WriteChildren(obj);
+            renderer.Write("</div>");
+            renderer.EnsureLine();
             return;
         }
 

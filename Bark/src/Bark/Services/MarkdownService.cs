@@ -117,6 +117,7 @@ public sealed partial class MarkdownService
         html = PrefixVersionLinks(html, versionPrefix);
         html = PrefixBodyContent(html, _basePath);
         html = RewriteAbbreviations(html);
+        html = WrapImageFigures(AddLazyLoading(html));
 
         if (frontMatter?.Layout == "home")
             html = RenderHomePage(frontMatter, _basePath, localePrefix, _assetRoots) + html;
@@ -143,7 +144,7 @@ public sealed partial class MarkdownService
     // Attributes `{...}` may set. Anything added here is contributor-writable: no handlers, no href/src.
     private static readonly HashSet<string> AllowedAttributes = new(StringComparer.OrdinalIgnoreCase)
     {
-        "id", "class", "title", "target", "rel", "width", "height", "align", "lang", "dir", "role",
+        "id", "class", "title", "target", "rel", "width", "height", "align", "lang", "dir", "role", "loading",
     };
 
     private static void SanitizeGenericAttributes(MarkdownObject document)
@@ -428,6 +429,33 @@ public sealed partial class MarkdownService
 
     [GeneratedRegex(@"<abbr title=""([^""]*)"">(.*?)</abbr>", RegexOptions.Singleline)]
     private static partial Regex AbbrTagRegex();
+
+    // Skip images with an explicit loading attribute.
+    private static string AddLazyLoading(string html) =>
+        ImgTagRegex().Replace(html, m =>
+            m.Value.Contains("loading=", StringComparison.OrdinalIgnoreCase)
+                ? m.Value
+                : m.Value.Insert(4, " loading=\"lazy\" decoding=\"async\""));
+
+    [GeneratedRegex(@"<img\b[^>]*>", RegexOptions.IgnoreCase)]
+    private static partial Regex ImgTagRegex();
+
+    // Figcaption uses the title attribute. Alt is unchanged.
+    private static string WrapImageFigures(string html) =>
+        ParagraphImageRegex().Replace(html, m =>
+        {
+            var img = m.Groups[1].Value;
+            var title = ImgTitleRegex().Match(img);
+            return title.Success && !string.IsNullOrWhiteSpace(title.Groups[1].Value)
+                ? $"<figure>{img.Remove(title.Index, title.Length)}<figcaption>{title.Groups[1].Value}</figcaption></figure>"
+                : m.Value;
+        });
+
+    [GeneratedRegex(@"<p>\s*(<img\b[^>]*>)\s*</p>", RegexOptions.IgnoreCase)]
+    private static partial Regex ParagraphImageRegex();
+
+    [GeneratedRegex(@"\stitle=""([^""]*)""", RegexOptions.IgnoreCase)]
+    private static partial Regex ImgTitleRegex();
 
     [GeneratedRegex(@"``[^`\n]*``|`[^`\n]*`")]
     private static partial Regex InlineCodeSpanRegex();

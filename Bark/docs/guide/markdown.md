@@ -342,6 +342,35 @@ A sentence with a footnote.[^2]
 [Bark on GitHub](https://github.com/org/bark){target="_blank" rel="noopener"}
 ```
 
+## Images
+
+Images are lazy-loaded. `{loading="eager"}` after an image disables lazy loading for that image:
+
+```md
+![Logo](/assets/logo.png){loading="eager"}
+```
+
+Text in quotes after the image path is displayed as a caption below the image. The alt text is not displayed:
+
+```md
+![Request flow diagram](/assets/flow.png "How a request reaches a page")
+```
+
+`{.left}` or `{.right}` after an image aligns the image to that side, with text beside it. The image width is 45% of the text column, up to `20rem`. If the screen is 640px wide or less: the image is displayed above the text.
+
+```md
+![Settings icon](/assets/settings.png){.right}
+```
+
+`::: gallery` displays the enclosed images side by side. If the screen is 640px wide or less: the images are displayed one below the other.
+
+```md
+::: gallery
+![Before](/assets/before.png)
+![After](/assets/after.png)
+:::
+```
+
 ## Video and media
 
 Image syntax pointing at a video, audio or embed URL renders a native player. Media files are stored in `docs/assets/`:

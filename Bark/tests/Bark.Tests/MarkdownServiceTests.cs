@@ -442,3 +442,55 @@ $$
         Assert.DoesNotContain("bark-feature-icon", result.Html);
     }
 }
+
+public sealed class ContentImageTests
+{
+    private readonly MarkdownService _service = new();
+
+    [Fact]
+    public void Images_HaveLazyLoading_UnlessLoadingIsSet()
+    {
+        var (html, _, _, _) = _service.Parse("![a](/x.png)\n\n<img src=\"/y.png\" loading=\"eager\">\n");
+        Assert.Contains("<img loading=\"lazy\" decoding=\"async\" src=\"/x.png\"", html);
+        Assert.DoesNotContain("loading=\"lazy\" decoding=\"async\" src=\"/y.png\"", html);
+    }
+
+    [Fact]
+    public void ImageLoadingAttribute_OverridesLazyDefault()
+    {
+        var (html, _, _, _) = _service.Parse("![a](/x.png){loading=\"eager\"}\n");
+        Assert.Contains("loading=\"eager\"", html);
+        Assert.DoesNotContain("loading=\"lazy\"", html);
+    }
+
+    [Fact]
+    public void ImageTitle_RendersAsFigcaption_AltIsRetained()
+    {
+        var (html, _, _, _) = _service.Parse("![Diagram](/x.png \"How it fits\")\n");
+        Assert.Contains("<figure><img loading=\"lazy\" decoding=\"async\" src=\"/x.png\" alt=\"Diagram\"", html);
+        Assert.Contains("<figcaption>How it fits</figcaption></figure>", html);
+        Assert.DoesNotContain("title=", html);
+    }
+
+    [Fact]
+    public void ImageWithoutTitle_HasNoFigure()
+    {
+        var (html, _, _, _) = _service.Parse("![Diagram](/x.png)\n");
+        Assert.DoesNotContain("<figure>", html);
+    }
+
+    [Fact]
+    public void ImageClass_IsAddedToImg()
+    {
+        var (html, _, _, _) = _service.Parse("![a](/x.png){.left}\n");
+        Assert.Contains("class=\"left\"", html);
+    }
+
+    [Fact]
+    public void Gallery_RendersBarkGalleryDiv()
+    {
+        var (html, _, _, _) = _service.Parse("::: gallery\n![](/a.png)\n![](/b.png)\n:::\n");
+        Assert.Contains("<div class=\"bark-gallery\">", html);
+        Assert.Contains("/b.png", html);
+    }
+}
