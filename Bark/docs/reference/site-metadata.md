@@ -65,7 +65,7 @@ Values are [BCP 47](https://www.ietf.org/rfc/bcp/bcp47.txt) tags, for example `"
 
 Every page emits a canonical link and Open Graph / Twitter Card tags without configuration.
 
-The canonical URL combines `PublicBaseUrl` (or the request scheme and host when unset) with the page path. `/guide/installation/` on `https://docs.example.com`:
+The canonical URL combines `DOCS_PUBLIC_BASE_URL` (or the request scheme and host when unset) with the page path. `/guide/installation/` on `https://docs.example.com`:
 
 ```html
 <link rel="canonical" href="https://docs.example.com/guide/installation/">

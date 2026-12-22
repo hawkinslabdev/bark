@@ -13,23 +13,37 @@ Double underscores (`__`) in variable names map to the `:` section separator.
 
 For example, `Docs:RootPath` becomes `Docs__RootPath`, and `Docs:Themes:PrimaryColor` becomes `Docs__Themes__PrimaryColor`.
 
+Common settings have a short name. The short name wins when both are set; an empty value is ignored.
+
+| Short name | Setting |
+|---|---|
+| `DOCS_ROOT_PATH` | `Docs:RootPath` |
+| `DOCS_DEFAULT_PAGE` | `Docs:DefaultPage` |
+| `DOCS_BASE_PATH` | `Docs:BasePath` |
+| `DOCS_ENABLE_HOT_RELOAD` | `Docs:EnableHotReload` |
+| `DOCS_PUBLIC_BASE_URL` | `Docs:PublicBaseUrl` |
+| `DOCS_CONTENT_SECURITY_POLICY` | `Docs:ContentSecurityPolicy` |
+| `DOCS_ALLOWED_HOSTS` | `AllowedHosts` |
+
+Git sync has no `appsettings.json` section; it is configured with [`GIT_*` variables](/guide/deploy) only.
+
 ## Public base URL
 
-`PublicBaseUrl` sets the public origin of the site:
+`DOCS_PUBLIC_BASE_URL` sets the public origin of the site:
 
 ```bash
-PublicBaseUrl=https://docs.example.com
+DOCS_PUBLIC_BASE_URL=https://docs.example.com
 ```
 
 An `https` value also turns on HSTS. It is used for absolute URLs in `sitemap.xml`, `robots.txt`, `llms.txt`, the RSS feed, and the `canonical` and `og:url` tags. When unset, these URLs derive from the request's `Host` header, which the client controls. On a public host, a forged `Host` produces a `Sitemap:` line pointing elsewhere, and a CDN can cache and serve that response.
 
-`AllowedHosts` rejects requests for other hostnames:
+`DOCS_ALLOWED_HOSTS` rejects requests for other hostnames:
 
 ```bash
-AllowedHosts=docs.example.com
+DOCS_ALLOWED_HOSTS=docs.example.com
 ```
 
-`Docs__PublicBaseUrl` is an equivalent key. Static export sets the same value through `--base-url`; the variable applies to server mode only.
+`Docs__PublicBaseUrl` and `PublicBaseUrl` also work. Static export sets the same value through `--base-url`; the variable applies to server mode only.
 
 ## Server URL and port
 
@@ -53,10 +67,10 @@ The same variables apply to any process environment.
 
 ```bash
 docker run \
-  -e Docs__RootPath=/docs \
-  -e Docs__BasePath=/my-repo \
-  -e PublicBaseUrl=https://docs.example.com \
-  -e AllowedHosts=docs.example.com \
+  -e DOCS_ROOT_PATH=/docs \
+  -e DOCS_BASE_PATH=/my-repo \
+  -e DOCS_PUBLIC_BASE_URL=https://docs.example.com \
+  -e DOCS_ALLOWED_HOSTS=docs.example.com \
   -e ASPNETCORE_URLS=http://+:8080 \
   -v /path/to/your/docs:/docs \
   -p 8080:8080 \
@@ -73,11 +87,11 @@ services:
       - "8080:8080"
     environment:
       ASPNETCORE_URLS: http://+:8080
-      Docs__RootPath: /docs
-      Docs__BasePath: /my-repo
-      PublicBaseUrl: https://docs.example.com
-      Docs__EnableHotReload: "false"
-      AllowedHosts: docs.example.com
+      DOCS_ROOT_PATH: /docs
+      DOCS_BASE_PATH: /my-repo
+      DOCS_PUBLIC_BASE_URL: https://docs.example.com
+      DOCS_ENABLE_HOT_RELOAD: "false"
+      DOCS_ALLOWED_HOSTS: docs.example.com
     volumes:
       - ./docs:/docs
 ```

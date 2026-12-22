@@ -145,6 +145,10 @@ public static partial class StaticSiteExporter
                     paths.Add(localized);
         }
 
+        // Without index.md the server still answers "/", with DefaultPage or a redirect to the first page.
+        if (paths.Count > 0 && seen.Add("index"))
+            paths.Add("index");
+
         return paths;
     }
 

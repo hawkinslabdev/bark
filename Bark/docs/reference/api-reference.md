@@ -88,7 +88,7 @@ Returns an XML sitemap of every page; `<lastmod>` is the file's last-write time.
 
 ## `GET /robots.txt`
 
-Returns `robots.txt`. The `Sitemap:` URL uses `PublicBaseUrl`, or the request host when unset (behind a reverse proxy, forwarded headers are required).
+Returns `robots.txt`. The `Sitemap:` URL uses `DOCS_PUBLIC_BASE_URL`, or the request host when unset (behind a reverse proxy, forwarded headers are required).
 
 ```
 User-agent: *

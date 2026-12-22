@@ -30,8 +30,8 @@ try
 
     builder.Host.UseSerilog();
 
+    builder.Configuration.AddInMemoryCollection(DocsEnvironment.Read(Environment.GetEnvironmentVariable));
     var docsOptions = builder.Configuration.GetSection("Docs").Get<DocsOptions>() ?? new DocsOptions();
-    docsOptions = docsOptions with { RootPath = Environment.GetEnvironmentVariable("DOCS_ROOT_PATH") ?? docsOptions.RootPath };
     if (exportDir != null)
         // No server survives the export, so the hot-reload poll and /api/search have nothing to talk to.
         docsOptions = docsOptions with { EnableHotReload = false, IsStaticExport = true };
@@ -58,7 +58,7 @@ try
         ? docsRootAbsolute
         : Path.GetFullPath(gitSyncOptions.Root).Replace(Path.DirectorySeparatorChar, '/');
 
-    // theme/ inside the git-synced repo wins over wwwroot/theme when Git:Root is set, even before the first
+    // theme/ inside the git-synced repo wins over wwwroot/theme when GIT_ROOT is set, even before the first
     // clone lands (the clone is async and may still be running when this runs)
     var usingGitTheme = !string.IsNullOrWhiteSpace(gitSyncOptions.Root);
     var themeDir = usingGitTheme ? Path.Combine(gitRoot, "theme") : Path.Combine(webRootPath, "theme");
@@ -152,7 +152,7 @@ try
     var app = builder.Build();
 
     if (!app.Environment.IsDevelopment() && app.Services.GetRequiredService<PageRequestSettings>().PublicBaseUrl is null)
-        Log.Warning("Docs:PublicBaseUrl is not set; canonical URLs, feeds and robots.txt are built from the caller's Host header. Set it in production.");
+        Log.Warning("DOCS_PUBLIC_BASE_URL is not set; canonical URLs, feeds and robots.txt are built from the caller's Host header. Set it in production.");
 
     // Must finish before DocumentationService's async renders the pages
     await app.Services.GetRequiredService<ISyntaxHighlighter>().InitializeAsync(CancellationToken.None);

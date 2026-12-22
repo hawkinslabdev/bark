@@ -31,6 +31,13 @@ public sealed class StaticSiteExporterTests
     }
 
     [Fact]
+    public void ExportPaths_IncludesRootWithoutIndex()
+    {
+        Assert.Contains("index", StaticSiteExporter.ExportPaths(["guide/install"], null));
+        Assert.Single(StaticSiteExporter.ExportPaths(["index"], null));
+    }
+
+    [Fact]
     public void RedirectStub_HtmlEncodesTarget()
     {
         var html = StaticSiteExporter.RedirectStub("/v1.0/guide/\"a&b/", Theme());

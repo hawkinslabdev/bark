@@ -34,11 +34,11 @@ services:
     volumes:
       - ./docs:/app/docs:ro,Z
     environment:
-      PublicBaseUrl: https://docs.example.com
-      AllowedHosts: docs.example.com
+      DOCS_PUBLIC_BASE_URL: https://docs.example.com
+      DOCS_ALLOWED_HOSTS: docs.example.com
 ```
 
-Mount your own `docs/` folder containing your `.md` files and optional `config.json`, and set `PublicBaseUrl` to the origin you serve from. When that is done, run `docker compose up -d` to start the container and browse to `http://localhost:8080`.
+Mount your own `docs/` folder containing your `.md` files and optional `config.json`, and set `DOCS_PUBLIC_BASE_URL` to the origin you serve from. When that is done, run `docker compose up -d` to start the container and browse to `http://localhost:8080`.
 
 Running locally only? Drop the `environment:` block. Left unset, absolute URLs fall back to the request's `Host` header, which is fine on localhost but caller-controlled on a public host.
 

@@ -32,10 +32,10 @@ Allow: /
 Sitemap: https://your-host/sitemap.xml
 ```
 
-Generated per request. The `Sitemap:` URL uses `PublicBaseUrl` when set, otherwise the host of the request. See [Environment Variables](/guide/environment-variables#public-base-url).
+Generated per request. The `Sitemap:` URL uses `DOCS_PUBLIC_BASE_URL` when set, otherwise the host of the request. See [Environment Variables](/guide/environment-variables#public-base-url).
 
 ::: note
-Behind a reverse proxy without `PublicBaseUrl`, forwarded headers must be configured so the original scheme and host are used instead of the proxy's internal address. See [Deploy](/guide/deploy).
+Behind a reverse proxy without `DOCS_PUBLIC_BASE_URL`, forwarded headers must be configured so the original scheme and host are used instead of the proxy's internal address. See [Deploy](/guide/deploy).
 :::
 
 ## `llms.txt`

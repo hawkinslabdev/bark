@@ -13,7 +13,7 @@ RUN dotnet publish src/Bark/Bark.csproj -c Release -o /app --no-self-contained
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
 WORKDIR /app
 
-# only needed for the opt-in Git:Enabled content sync (see GitContentSyncService)
+# only needed for the opt-in GIT_ENABLED content sync (see GitContentSyncService)
 RUN apt-get update && apt-get install -y --no-install-recommends git \
     && rm -rf /var/lib/apt/lists/*
 

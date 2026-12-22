@@ -4,8 +4,8 @@ using Bark.Configuration;
 
 namespace Bark.Services;
 
-// opt-in (Git:Enabled): clones content/ from Git:Url on startup if it isn't a checkout yet, then
-// `git pull --ff-only` on the Git:Cron schedule. Credentials (Git:Username/Password) are passed to git
+// opt-in (GIT_ENABLED): clones content/ from GIT_URL on startup if it isn't a checkout yet, then
+// `git pull --ff-only` on the GIT_CRON schedule. Credentials (GIT_USERNAME/GIT_PASSWORD) are passed to git
 // via an env-provided http.extraheader, never embedded in the remote URL or a process argument.
 public sealed class GitContentSyncService(GitSyncOptions options, string contentRoot, ILogger<GitContentSyncService> logger) : BackgroundService
 {
@@ -21,7 +21,7 @@ public sealed class GitContentSyncService(GitSyncOptions options, string content
         {
             if (string.IsNullOrWhiteSpace(options.Url))
             {
-                logger.LogWarning("Git:Enabled is true but {ContentRoot} has no .git folder and Git:Url is not set; git sync is disabled", contentRoot);
+                logger.LogWarning("GIT_ENABLED is true but {ContentRoot} has no .git folder and GIT_URL is not set; git sync is disabled", contentRoot);
                 return;
             }
 
@@ -34,7 +34,7 @@ public sealed class GitContentSyncService(GitSyncOptions options, string content
 
         if (!CronSchedule.TryParse(options.Cron, out var cron))
         {
-            logger.LogWarning("Git:Cron '{Cron}' is not a valid cron expression; git sync is disabled", options.Cron);
+            logger.LogWarning("GIT_CRON '{Cron}' is not a valid cron expression; git sync is disabled", options.Cron);
             return;
         }
 

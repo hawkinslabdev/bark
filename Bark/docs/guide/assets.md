@@ -29,7 +29,7 @@ Pages are served at directory-style URLs: `guide/assets.md` is served at `/guide
 
 ## Base path
 
-With `--base-path` (or `Docs:BasePath`) set, root-relative links in structured front matter fields such as `hero.image` and feature links are prefixed automatically.
+With `--base-path` (or `DOCS_BASE_PATH`) set, root-relative links in structured front matter fields such as `hero.image` and feature links are prefixed automatically.
 
 ::: note
 Prefixing applies to front matter only. `![](...)` in the page body is rendered as written; include the base path explicitly. With base path `/docs`: `![Logo](/docs/images/logo.png)`.

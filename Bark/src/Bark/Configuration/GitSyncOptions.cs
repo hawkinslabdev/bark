@@ -1,7 +1,7 @@
 namespace Bark.Configuration;
 
-// deployment-level, bound from appsettings' "Git" section: opt-in `git clone`/`git pull` for the docs/
-// mount, driven entirely by env vars (Git__Url, Git__Username, Git__Password, Git__Cron) so no manual
+// deployment-level: opt-in `git clone`/`git pull` for the docs/
+// mount, driven entirely by env vars (GIT_URL, GIT_USERNAME, GIT_PASSWORD, GIT_CRON) so no manual
 // `git clone` or credential-in-URL step is needed before the container starts.
 public sealed record GitSyncOptions
 {

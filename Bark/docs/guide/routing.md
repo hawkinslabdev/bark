@@ -22,7 +22,7 @@ Transformation steps:
 | `docs/guide/getting-started.md` | `/guide/getting-started` |
 | `docs/Reference/API-Reference.md` | `/reference/api-reference` |
 
-The content root is `docs/`, relative to the working directory, configurable with `Docs:RootPath`. Options: [Site Config](/reference/site-config).
+The content root is `docs/`, relative to the working directory, configurable with `DOCS_ROOT_PATH`. Options: [Site Config](/reference/site-config).
 
 ## Linking between pages
 
@@ -45,7 +45,7 @@ Images: [Asset Handling](/guide/assets#base-path).
 ## What happens on a request
 
 1. The request path is trimmed and lowercased like file paths; `GET /Guide/Routing/` and `GET /guide/routing` hit the same cache entry.
-2. `/` resolves to `Docs:DefaultPage` (default `index`).
+2. `/` resolves to `DOCS_DEFAULT_PAGE` (default `index`). If that page does not exist, `/` redirects to the first page of the sidebar, so leaving out `index.md` disables the landing page. Static export writes a redirect page at `/`.
 3. A cache miss returns the 404 page.
 
 ::: note

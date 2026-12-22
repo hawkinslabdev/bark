@@ -135,15 +135,16 @@ public sealed class PageRequestHandler
             servedFallback = page != null;
         }
 
-        if (page == null && isRootRequest)
-            page = await BuildSafeRootPage(_docs, basePath, l, context.RequestAborted);
-
-        if (page == null && route.Prefix.Length > 0 && path.Equals(route.Prefix, StringComparison.OrdinalIgnoreCase)
+        // No index.md means no landing page, so the first page takes its place.
+        if (page == null && (isRootRequest || route.Prefix.Length > 0 && path.Equals(route.Prefix, StringComparison.OrdinalIgnoreCase))
             && await FirstPageInTreeAsync(route, config, context.RequestAborted) is { } firstPage)
         {
             context.Response.Redirect(UrlPaths.Href(basePath, firstPage) + context.Request.QueryString);
             return;
         }
+
+        if (page == null && isRootRequest)
+            page = await BuildSafeRootPage(_docs, basePath, l, context.RequestAborted);
 
         if (page == null && VersionSwitcherRenderer.LatestAlias(VersionSwitcherRenderer.Active(config), basePath, path) is { } latestTarget)
         {
