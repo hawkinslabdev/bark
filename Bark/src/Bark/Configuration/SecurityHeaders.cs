@@ -10,6 +10,9 @@ public static class CspNonce
 
     public static readonly string ProcessSalt = Convert.ToBase64String(RandomNumberGenerator.GetBytes(16));
 
+    /// <summary>Stands in for the nonce while a page renders. Random, so content cannot spell it and gain a nonce.</summary>
+    internal static readonly string Placeholder = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
+
     public static string Derive(string etag) =>
         Convert.ToBase64String(HMACSHA256.HashData(Key, Encoding.UTF8.GetBytes(etag)), 0, 16);
 }

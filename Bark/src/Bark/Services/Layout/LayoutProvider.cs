@@ -68,7 +68,7 @@ public static partial class LayoutProvider
             ? $"{basePath}/{localeHome}/"
             : basePath.Length == 0 ? "/" : $"{basePath}/";
         var brandImageSrc = ResolveAssetUrl(brandImage, basePath) is { } resolvedBrandImage
-            ? AssetVersioning.Current.Apply(resolvedBrandImage)
+            ? AssetVersioning.Current.ApplySite(resolvedBrandImage, basePath)
             : null;
         var descriptionHtml = !string.IsNullOrWhiteSpace(description)
             ? $"<meta name=\"description\" content=\"{HtmlEncode(description)}\">"
@@ -177,7 +177,7 @@ public static partial class LayoutProvider
             : "";
         // api.js is deferred; the class has to exist before first paint or every inactive response shows first.
         var apiHeadHtml = isApiPage
-            ? $"<link rel=\"stylesheet\" href=\"{basePath}/css/api.css\"><script{nonceAttr}>document.documentElement.classList.add('api-ready')</script><script defer src=\"{basePath}/js/api.js\"></script>"
+            ? $"<link rel=\"stylesheet\" href=\"{AssetVersioning.Current.ApplySite($"{basePath}/css/api.css", basePath)}\"><script{nonceAttr}>document.documentElement.classList.add('api-ready')</script><script defer src=\"{basePath}/js/api.js\"></script>"
             : "";
 
         var themeToggleHtml = toggleEnabled
@@ -207,10 +207,11 @@ public static partial class LayoutProvider
     {rssDiscoveryHtml}
     {faviconHtml}
     {headTagsHtml}
+    <link rel=""expect"" href=""#main-content"" blocking=""render"">
     {GetStylesLink(themeTokenCss, activeTheme.ComponentCss, basePath)}
     {themeCss}
     {browserStateHead}
-    {(hasMath ? $"<link rel=\"stylesheet\" href=\"{basePath}/css/katex.min.css\">" : "")}
+    {(hasMath ? $"<link rel=\"stylesheet\" href=\"{AssetVersioning.Current.ApplySite($"{basePath}/css/katex.min.css", basePath)}\">" : "")}
     {mermaidHeadHtml}
     {apiHeadHtml}
 </head>

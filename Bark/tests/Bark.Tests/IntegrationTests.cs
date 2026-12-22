@@ -75,6 +75,54 @@ public sealed class IntegrationTests : IClassFixture<BarkWebApplicationFactory>
         var second = await client.SendAsync(request);
 
         Assert.Equal(HttpStatusCode.NotModified, second.StatusCode);
+        Assert.Equal(first.Headers.GetValues("Content-Security-Policy"), second.Headers.GetValues("Content-Security-Policy"));
+    }
+
+    [Theory]
+    [InlineData("W/{0}")]
+    [InlineData("\"other\", {0}")]
+    [InlineData("*")]
+    public async Task Page_IfNoneMatchVariants_Return304(string format)
+    {
+        var client = _factory.CreateClient();
+        var first = await client.GetAsync("/guide/install");
+
+        var request = new HttpRequestMessage(HttpMethod.Get, "/guide/install");
+        request.Headers.TryAddWithoutValidation("If-None-Match", string.Format(format, first.Headers.ETag));
+        var second = await client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.NotModified, second.StatusCode);
+    }
+
+    [Fact]
+    public async Task Page_InlineScripts_CarryTheNonceFromTheCsp()
+    {
+        var response = await _factory.CreateClient().GetAsync("/");
+        var csp = Assert.Single(response.Headers.GetValues("Content-Security-Policy"));
+        var nonce = csp.Split("'nonce-")[1].Split('\'')[0];
+        var html = await response.Content.ReadAsStringAsync();
+
+        Assert.Contains($"<script nonce=\"{nonce}\"", html);
+        Assert.DoesNotContain(Bark.Configuration.CspNonce.Placeholder, html);
+    }
+
+    [Fact]
+    public void AssetVersioning_VersionsWebRootFiles_UnderBasePath()
+    {
+        var root = Directory.CreateTempSubdirectory("bark-version-");
+        try
+        {
+            File.WriteAllText(Path.Combine(root.FullName, "logo.svg"), "<svg/>");
+            var versioning = new Bark.Services.AssetVersioning(null, root.FullName);
+
+            Assert.StartsWith("/docs/logo.svg?v=", versioning.ApplySite("/docs/logo.svg", "/docs"));
+            Assert.Equal("/missing.svg", versioning.ApplySite("/missing.svg", ""));
+            Assert.Equal("https://cdn.example.com/logo.svg", versioning.ApplySite("https://cdn.example.com/logo.svg", ""));
+        }
+        finally
+        {
+            root.Delete(true);
+        }
     }
 
     [Fact]

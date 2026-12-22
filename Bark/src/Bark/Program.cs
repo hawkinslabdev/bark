@@ -200,7 +200,7 @@ try
 
     // Serve user-hosted media/files from /assets/
     var assetsDir = Path.Combine(Path.GetFullPath(docsOptions.RootPath), "assets");
-    AssetVersioning.Current = new AssetVersioning(assetsDir);
+    AssetVersioning.Current = new AssetVersioning(assetsDir, webRootPath, defaultWebRoot);
     if (Directory.Exists(assetsDir))
     {
         var assetContentTypes = AssetContentTypes.Provider();

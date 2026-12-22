@@ -7,6 +7,7 @@ using Bark.Services.Extensions;
 using Bark.Services.Layout;
 using Bark.Services.Rendering;
 using Bark.Services.Theming;
+using Microsoft.Net.Http.Headers;
 
 namespace Bark.Services;
 
@@ -198,32 +199,12 @@ public sealed class PageRequestHandler
             }
         }
 
-        // Folds BuildVersion, CspNonce.ProcessSalt, and Origin into the ETag to invalidate the cache on edits, process restarts, or host changes.
         var origin = _settings.Origin(context);
-        var etag = ComputeETag(origin, _docs.BuildVersion, page.HtmlContent);
-        context.Response.Headers.ETag = $"\"{etag}\"";
-        context.Response.Headers.CacheControl = "no-cache";
-        if (_settings.PublicBaseUrl is null)
-            context.Response.Headers.Vary = "Host";
-
         var extensions = _docs.Extensions;
 
-        var nonce = CspNonce.Derive(etag);
+        // The real nonce derives from the ETag, which needs the finished HTML first.
+        var nonce = CspNonce.Placeholder;
         var hasMermaid = page.HtmlContent.Contains("class=\"mermaid\"", StringComparison.Ordinal);
-        var hasInlineStyleTag = page.HtmlContent.Contains("<style", StringComparison.OrdinalIgnoreCase);
-        var baseCsp = SecurityHeaders.WithConnectSources(
-            SecurityHeaders.WithExtraSources(_settings.CustomCsp ?? SecurityHeaders.DefaultCsp, extensions.CspSources),
-            page.ConnectSources);
-        var pageCsp = SecurityHeaders.BuildNonceCsp(baseCsp, nonce);
-        context.Response.Headers.ContentSecurityPolicy = hasMermaid || hasInlineStyleTag
-            ? SecurityHeaders.WithInlineStyleElements(pageCsp)
-            : pageCsp;
-
-        if (context.Request.Headers.IfNoneMatch.ToString() == $"\"{etag}\"")
-        {
-            context.Response.StatusCode = 304;
-            return;
-        }
 
         var nav = await _docs.GetNavigationAsync(route.Code, context.RequestAborted);
         var navHtml = page.ShowSidebar
@@ -405,8 +386,35 @@ public sealed class PageRequestHandler
             localePrefix: route.Prefix
         );
 
+        // Hash the whole page: nav, footer year and repo version change without a content rebuild.
+        var etag = ComputeETag(origin, _docs.BuildVersion, fullHtml);
+        var entityTag = new EntityTagHeaderValue($"\"{etag}\"");
+        nonce = CspNonce.Derive(etag);
+
+        context.Response.Headers.ETag = entityTag.ToString();
+        context.Response.Headers.CacheControl = "no-cache";
+        if (_settings.PublicBaseUrl is null)
+            context.Response.Headers.Vary = "Host";
+
+        var hasInlineStyleTag = page.HtmlContent.Contains("<style", StringComparison.OrdinalIgnoreCase);
+        var baseCsp = SecurityHeaders.WithConnectSources(
+            SecurityHeaders.WithExtraSources(_settings.CustomCsp ?? SecurityHeaders.DefaultCsp, extensions.CspSources),
+            page.ConnectSources);
+        var pageCsp = SecurityHeaders.BuildNonceCsp(baseCsp, nonce);
+        context.Response.Headers.ContentSecurityPolicy = hasMermaid || hasInlineStyleTag
+            ? SecurityHeaders.WithInlineStyleElements(pageCsp)
+            : pageCsp;
+
+        // Weak comparison: proxies that compress rewrite the tag to W/"...".
+        if (context.Request.GetTypedHeaders().IfNoneMatch.Any(tag =>
+                tag.Equals(EntityTagHeaderValue.Any) || tag.Compare(entityTag, useStrongComparison: false)))
+        {
+            context.Response.StatusCode = 304;
+            return;
+        }
+
         context.Response.ContentType = "text/html; charset=utf-8";
-        await context.Response.WriteAsync(fullHtml);
+        await context.Response.WriteAsync(fullHtml.Replace(CspNonce.Placeholder, nonce, StringComparison.Ordinal));
     }
 
     private async Task<DocumentationPage?> ResolveInLocaleAsync(string path, string localePrefix, CancellationToken cancellationToken)
