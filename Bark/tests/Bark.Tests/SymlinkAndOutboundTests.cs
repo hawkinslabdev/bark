@@ -57,6 +57,7 @@ public sealed class SymlinkAndOutboundTests : IDisposable
 
     [Theory]
     [InlineData("/\\\\evil.example")]
+    [InlineData("//evil.example")]
     [InlineData("\\\\evil.example")]
     [InlineData("/\\t/evil.example")]
     public async Task RelativeRedirect_ThatCouldLeaveOrigin_IsIgnored(string target)

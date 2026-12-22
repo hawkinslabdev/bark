@@ -161,7 +161,8 @@ try
     if (basePath.Length > 0)
         app.UseMiddleware<UsePathBaseMiddleware>(new PathString(basePath));
 
-    app.UseSecurityHeaders(customCsp);
+    app.UseSecurityHeaders(customCsp, app.Services.GetRequiredService<PageRequestSettings>()
+        .PublicBaseUrl?.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ?? false);
     app.UseResponseCompression();
 
     void SetStaticCacheControl(Microsoft.AspNetCore.StaticFiles.StaticFileResponseContext ctx) =>
@@ -169,6 +170,12 @@ try
             !app.Environment.IsDevelopment() && ctx.Context.Request.Query.ContainsKey("v")
                 ? "public,max-age=31536000,immutable"
                 : "no-cache";
+
+    void PrepareStatic(Microsoft.AspNetCore.StaticFiles.StaticFileResponseContext ctx)
+    {
+        SetStaticCacheControl(ctx);
+        SandboxSvg(ctx);
+    }
 
     var defaultWebRoot = Path.Combine(AppContext.BaseDirectory, "wwwroot-default");
     if (Directory.Exists(defaultWebRoot) && Directory.Exists(webRootPath))
@@ -179,17 +186,17 @@ try
                 new PhysicalFileProvider(webRootPath),
                 new PhysicalFileProvider(defaultWebRoot)
             ),
-            OnPrepareResponse = SetStaticCacheControl
+            OnPrepareResponse = PrepareStatic
         });
     }
     else
     {
-        app.UseStaticFiles(new StaticFileOptions { OnPrepareResponse = SetStaticCacheControl });
+        app.UseStaticFiles(new StaticFileOptions { OnPrepareResponse = PrepareStatic });
     }
 
     // when theme/ lives in the git-synced repo rather than wwwroot, wwwroot's static file provider can't see it
     if (usingGitTheme)
-        app.UseStaticFiles(new StaticFileOptions { FileProvider = new ContentLinks.NoLinkFileProvider(themeDir), RequestPath = "/theme" });
+        app.UseStaticFiles(new StaticFileOptions { FileProvider = new ContentLinks.NoLinkFileProvider(themeDir), RequestPath = "/theme", OnPrepareResponse = SandboxSvg });
 
     // Serve user-hosted media/files from /assets/
     var assetsDir = Path.Combine(Path.GetFullPath(docsOptions.RootPath), "assets");
@@ -204,14 +211,7 @@ try
             RequestPath = "/assets",
             ContentTypeProvider = assetContentTypes,
             ServeUnknownFileTypes = false,
-            OnPrepareResponse = ctx =>
-            {
-                SetStaticCacheControl(ctx);
-
-                // An .svg navigated to directly runs its own inline script in this origin; the page route's nonce swap doesn't reach static responses.
-                if (ctx.File.Name.EndsWith(".svg", StringComparison.OrdinalIgnoreCase))
-                    ctx.Context.Response.Headers.ContentSecurityPolicy = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
-            }
+            OnPrepareResponse = PrepareStatic
         });
     }
 
@@ -293,6 +293,13 @@ catch (Exception ex)
 finally
 {
     Log.CloseAndFlush();
+}
+
+// An .svg navigated to directly runs its own inline script in this origin; the page nonce never reaches static responses.
+static void SandboxSvg(Microsoft.AspNetCore.StaticFiles.StaticFileResponseContext ctx)
+{
+    if (ctx.File.Name.EndsWith(".svg", StringComparison.OrdinalIgnoreCase))
+        ctx.Context.Response.Headers.ContentSecurityPolicy = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
 }
 
 static string NormalizeBasePath(string? raw)

@@ -169,7 +169,8 @@ public sealed class PageRequestHandler
                 || redirectTarget.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
 
             // Browsers read '\' as '/' and drop tabs/newlines, so "/\evil.example" would leave the origin as a "relative" target.
-            var unsafeRelative = !isAbsolute && redirectTarget.Any(ch => ch == '\\' || char.IsControl(ch) || char.IsWhiteSpace(ch));
+            var unsafeRelative = !isAbsolute && (redirectTarget.StartsWith("//", StringComparison.Ordinal)
+                || redirectTarget.Any(ch => ch == '\\' || char.IsControl(ch) || char.IsWhiteSpace(ch)));
 
             if (unsafeRelative || (isAbsolute && !IsAllowedRedirectHost(redirectTarget, context.Request.Host.Host, config?.RedirectHosts)))
             {
@@ -380,7 +381,7 @@ public sealed class PageRequestHandler
             editLinkHtml: editLinkHtml,
             basePath: basePath,
             lang: htmlLang,
-            headTagsHtml: noIndexHtml + HeadTagHtmlRenderer.BuildHeadTagsHtml(config?.Head) + ExtensionHeadRenderer.Build(extensions, nonce),
+            headTagsHtml: noIndexHtml + HeadTagHtmlRenderer.BuildHeadTagsHtml(config?.Head, nonce) + ExtensionHeadRenderer.Build(extensions, nonce),
             keywordsHtml: keywordsHtml,
             canonicalUrl: canonicalUrl,
             nonce: nonce,

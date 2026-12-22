@@ -152,7 +152,7 @@ public sealed class TranslatedVersionTests : IClassFixture<TranslatedVersionWebA
     {
         var xml = await _factory.CreateClient().GetStringAsync("/sitemap.xml");
 
-        Assert.Contains("hreflang=\"nl-NL\" href=\"/nl/guide/install/\"", xml);
+        Assert.Contains("hreflang=\"nl-NL\" href=\"http://localhost/nl/guide/install/\"", xml);
         Assert.DoesNotContain("/v1.0/", xml);
     }
 

@@ -21,7 +21,7 @@ For example, `Docs:RootPath` becomes `Docs__RootPath`, and `Docs:Themes:PrimaryC
 PublicBaseUrl=https://docs.example.com
 ```
 
-It is used for absolute URLs in `robots.txt`, `llms.txt`, the RSS feed, and the `canonical` and `og:url` tags. When unset, these URLs derive from the request's `Host` header, which the client controls. On a public host, a forged `Host` produces a `Sitemap:` line pointing elsewhere, and a CDN can cache and serve that response.
+An `https` value also turns on HSTS. It is used for absolute URLs in `sitemap.xml`, `robots.txt`, `llms.txt`, the RSS feed, and the `canonical` and `og:url` tags. When unset, these URLs derive from the request's `Host` header, which the client controls. On a public host, a forged `Host` produces a `Sitemap:` line pointing elsewhere, and a CDN can cache and serve that response.
 
 `AllowedHosts` rejects requests for other hostnames:
 

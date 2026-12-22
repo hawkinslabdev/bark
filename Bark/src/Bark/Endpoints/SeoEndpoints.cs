@@ -5,12 +5,20 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Bark.Configuration;
 using Bark.Models;
 using Bark.Services;
+using Bark.Services.Layout;
 using Bark.Services.Rendering;
 
 namespace Bark.Endpoints;
 
 internal static partial class SeoEndpoints
 {
+    // These bodies embed an origin taken from the Host header, so a shared cache must not mix hosts.
+    private static void VaryOnHost(HttpContext context, PageRequestSettings settings)
+    {
+        if (settings.PublicBaseUrl is null)
+            context.Response.Headers.Vary = "Host";
+    }
+
     public static IEndpointRouteBuilder MapSeoEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapMethods("/robots.txt", HttpVerbs.GetAndHead, GetRobots);
@@ -22,6 +30,7 @@ internal static partial class SeoEndpoints
 
     internal static ContentHttpResult GetRobots(HttpContext context, PageRequestSettings settings)
     {
+        VaryOnHost(context, settings);
         var baseUrl = settings.Origin(context);
         var body = $"User-agent: *\nAllow: /\nSitemap: {baseUrl}{settings.BasePath}/sitemap.xml\n";
         return TypedResults.Text(body, "text/plain", Encoding.UTF8);
@@ -29,6 +38,7 @@ internal static partial class SeoEndpoints
 
     internal static async Task<ContentHttpResult> GetLlms(DocumentationService docs, PageRequestSettings settings, HttpContext context)
     {
+        VaryOnHost(context, settings);
         var basePath = settings.BasePath;
         var baseUrl = settings.Origin(context);
         var allPages = await docs.GetAllPagesAsync(context.RequestAborted);
@@ -53,7 +63,9 @@ internal static partial class SeoEndpoints
 
     internal static async Task<ContentHttpResult> GetSitemap(DocumentationService docs, PageRequestSettings settings, HttpContext context)
     {
+        VaryOnHost(context, settings);
         var basePath = settings.BasePath;
+        var origin = LayoutProvider.HtmlEncode(settings.Origin(context));
         var pages = await docs.GetAllPagesAsync(context.RequestAborted);
         var config = docs.SiteConfig;
         var localeCodes = docs.LocaleCodes;
@@ -65,15 +77,15 @@ internal static partial class SeoEndpoints
         sb.AppendLine(localeCodes.Count > 0
             ? "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\" xmlns:xhtml=\"http://www.w3.org/1999/xhtml\">"
             : "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">");
-        sb.AppendLine($"  <url><loc>{UrlPaths.Href(basePath, "")}</loc><priority>1.0</priority></url>");
+        sb.AppendLine($"  <url><loc>{origin}{UrlPaths.Href(basePath, "")}</loc><priority>1.0</priority></url>");
 
         // Older versions are noindex; the sitemap lists the latest version only.
         foreach (var page in pages.Where(p => !LocaleRouting.IsVersion(config, LocaleRouting.LocaleOf(p.Path, localeCodes, rootLocale))).OrderBy(p => p.Path))
         {
             if (page.Path == "index") continue;
             var lastMod = page.LastModified?.ToString("yyyy-MM-dd") ?? DateTime.UtcNow.ToString("yyyy-MM-dd");
-            sb.Append($"  <url><loc>{UrlPaths.Href(basePath, page.Path)}</loc><lastmod>{lastMod}</lastmod><priority>0.8</priority>");
-            sb.Append(BuildAlternates(page.Path, localeCodes, rootLocale, pagePaths, config, basePath));
+            sb.Append($"  <url><loc>{origin}{UrlPaths.Href(basePath, page.Path)}</loc><lastmod>{lastMod}</lastmod><priority>0.8</priority>");
+            sb.Append(BuildAlternates(page.Path, localeCodes, rootLocale, pagePaths, config, origin, basePath));
             sb.AppendLine("</url>");
         }
 
@@ -87,6 +99,7 @@ internal static partial class SeoEndpoints
         string rootLocale,
         HashSet<string> pagePaths,
         Config? config,
+        string origin,
         string basePath)
     {
         if (localeCodes.Count == 0)
@@ -105,7 +118,7 @@ internal static partial class SeoEndpoints
                 continue;
 
             var lang = LocaleRouting.LangOf(config, locale.Length == 0 ? rootLocale : locale);
-            sb.Append($"<xhtml:link rel=\"alternate\" hreflang=\"{lang}\" href=\"{UrlPaths.Href(basePath, candidate)}\"/>");
+            sb.Append($"<xhtml:link rel=\"alternate\" hreflang=\"{lang}\" href=\"{origin}{UrlPaths.Href(basePath, candidate)}\"/>");
         }
 
         return sb.ToString();
@@ -113,6 +126,7 @@ internal static partial class SeoEndpoints
 
     internal static async Task<ContentHttpResult> GetFeed(DocumentationService docs, PageRequestSettings settings, HttpContext context)
     {
+        VaryOnHost(context, settings);
         var basePath = settings.BasePath;
         var baseUrl = settings.Origin(context);
         var pages = await docs.GetAllPagesAsync(context.RequestAborted);

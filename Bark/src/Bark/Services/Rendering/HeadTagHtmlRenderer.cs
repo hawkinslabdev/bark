@@ -11,7 +11,7 @@ public static class HeadTagHtmlRenderer
         "meta", "link", "base"
     };
 
-    public static string BuildHeadTagsHtml(List<HeadTag>? tags)
+    public static string BuildHeadTagsHtml(List<HeadTag>? tags, string? nonce = null)
     {
         if (tags is null or { Count: 0 }) return string.Empty;
 
@@ -25,6 +25,9 @@ public static class HeadTagHtmlRenderer
             if (string.IsNullOrWhiteSpace(tag.Tag)) continue;
 
             sb.Append('<').Append(tag.Tag);
+
+            if (nonce is { Length: > 0 } && IsRawElement(tag.Tag) && tag.Attrs?.ContainsKey("nonce") != true)
+                sb.Append(" nonce=\"").Append(HtmlEncoder.Default.Encode(nonce)).Append('"');
 
             if (tag.Attrs is { Count: > 0 } attrs)
             {

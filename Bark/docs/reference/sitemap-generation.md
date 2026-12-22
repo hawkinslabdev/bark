@@ -16,8 +16,8 @@ curl http://localhost:5000/sitemap.xml
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>/</loc><priority>1.0</priority></url>
-  <url><loc>/guide/getting-started</loc><lastmod>2026-06-20</lastmod><priority>0.8</priority></url>
+  <url><loc>https://your-host/</loc><priority>1.0</priority></url>
+  <url><loc>https://your-host/guide/getting-started/</loc><lastmod>2026-06-20</lastmod><priority>0.8</priority></url>
   ...
 </urlset>
 ```
